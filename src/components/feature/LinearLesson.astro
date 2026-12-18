@@ -8,10 +8,7 @@ import { objectives } from '../../lib/linearLesson';
     <p>Start with the original objective, then put more weight on x or make the objective parallel to a boundary. The graph, corner values, and simplex table all use the selected objective.</p>
     <div class="demo-controls">
       <label for="lp-objective">Objective<select id="lp-objective">{objectives.map(o=><option value={o.id}>{o.label}</option>)}</select></label>
-      <label for="lp-level">Objective-line value z: <output id="lp-level-value">0</output><input id="lp-level" type="range" min="0" max="2400" step="1" value="0" /></label>
     </div>
-    <div class="lp-actions"><button class="demo-button" id="lp-optimum" type="button">Move the line to the optimum</button><label class="lp-check"><input id="lp-normal" type="checkbox" checked /> Show the objective’s normal direction</label></div>
-    <p id="lp-line-status" class="demo-small" aria-live="polite"></p>
   </section>
   <section class="demo-section" aria-labelledby="lp-graphical-heading">
     <h2 id="lp-graphical-heading">The graphical method</h2>
@@ -26,10 +23,17 @@ import { objectives } from '../../lib/linearLesson';
         <figcaption class="demo-small">Equal scales on both axes. The thick dashed navy line is the selected objective level. The dot is the current simplex point; the dashed brown line shows its path so far.</figcaption>
       </figure>
       <div class="lp-comparison">
+        <div class="lp-line-controls">
+          <label for="lp-level">Objective-line value z: <output id="lp-level-value">0</output><input id="lp-level" type="range" min="0" max="2400" step="1" value="0" aria-describedby="lp-line-status" /></label>
+          <div class="lp-actions"><button class="demo-button" id="lp-optimum" type="button">Move the line to the optimum</button><label class="lp-check"><input id="lp-normal" type="checkbox" checked /> Show the objective’s normal direction</label></div>
+          <p id="lp-line-status" class="demo-small" aria-live="polite"></p>
+        </div>
+        <div class="lp-corner-comparison">
         <div class="lp-legend demo-small" aria-label="Constraint legend"><span><i style="background:#203764"></i>5x + 6y = 100</span><span><i style="background:#6B625A"></i>x + 2y = 30</span><span><i style="background:#A48A63"></i>x = 6</span><span><i style="background:#5C4832"></i>y = 12</span></div>
         <div class="demo-table-wrap" tabindex="0" aria-label="Feasible corner points"><table><caption>Compare every corner for the selected objective.</caption><thead><tr><th>x</th><th>y</th><th>Objective z</th><th>Optimal?</th></tr></thead><tbody id="lp-corners"></tbody></table></div>
         <p id="lp-optimum-summary" class="demo-note" aria-live="polite"></p>
         <p class="demo-small">The point (6, 12) is outside the feasible region: 5(6) + 6(12) = 102, which exceeds 100. Rounding 5.6 up to 6 would make the original optimum infeasible.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -93,6 +97,7 @@ import { objectives } from '../../lib/linearLesson';
   button:disabled { opacity:.45;cursor:default; }
   .lp-figure { margin:0;max-width:24rem;justify-self:center; }
   .lp-chart { margin-top:0; }
+  .lp-line-controls { padding-bottom:1.5rem; }
   .lp-legend { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-bottom:1.5rem; }
   .lp-legend span { display:flex;align-items:center;gap:.5rem; }
   .lp-legend i { display:inline-block;width:1rem;height:.2rem;flex-shrink:0; }
@@ -103,7 +108,11 @@ import { objectives } from '../../lib/linearLesson';
   :global(.lp-optimal-row) { background:#E8DDCC; }
   @media(min-width:900px){
     .lp-graph-columns { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);container-type:inline-size; }
-    /* The plotted grid starts 48 units down in the 320-unit-wide SVG. */
-    .lp-comparison { padding-top:calc(min(24rem, (100cqw - 1.5rem) * .45) * .15); }
+    /* Start from the plotted grid's inset, then lift the controls for visual balance. */
+    .lp-comparison { padding-top:max(0px, calc(min(24rem, (100cqw - 1.5rem) * .45) * .15 - .75rem - 19px)); }
+  }
+  @media(max-width:899px){
+    .lp-comparison { display:contents; }
+    .lp-line-controls { order:-1;padding-bottom:0; }
   }
 </style>
