@@ -1,0 +1,217 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>['data']; }
+const { project } = Astro.props;
+const standardFigure = '/project-materials/steel-plate/confusion-matrix-standard.png';
+const weightedFigure = '/project-materials/steel-plate/confusion-matrix-class-weighted.png';
+---
+<article id="steel-plate-project" aria-label={project.title}>
+  <div class="sp-page-body">
+    <div class="sp-breadcrumb"><a href="/projects/">Projects</a><span aria-hidden="true">/</span><span>Steel plate defect recognition</span></div>
+    <header class="sp-title-block">
+      <h1>Neural Network for<br>Steel Plate Defect Recognition</h1>
+      <p class="sp-project-context">A course project completed in May 2026.</p>
+      <p class="sp-lead">{project.subtitle}</p>
+      <div class="sp-actions">
+        {project.links.pdf && <a class="sp-action" href={project.links.pdf} target="_blank" rel="noopener">Read report <span>PDF</span></a>}
+        {project.links.slides && <a class="sp-action" href={project.links.slides} target="_blank" rel="noopener">View presentation <span>PDF</span></a>}
+        <button type="button" class="sp-action" data-open-code>View model code</button>
+        {project.links.github && <a class="sp-action" href={project.links.github} target="_blank" rel="noopener">View full code on GitHub</a>}
+      </div>
+    </header>
+    <div class="sp-content-grid">
+      <article>
+        <section aria-labelledby="sp-question"><h2 id="sp-question">Can a neural network recognize the fault?</h2><p>Steel inspection systems describe a detected defect through its location, shape, brightness, and material characteristics. This project uses those measurements to classify seven types of surface faults.</p><p>The data are already structured into numeric features. A multilayer perceptron provides a way to learn relationships among those features without training directly on photographs.</p></section>
+        <section class="sp-walkthrough" aria-labelledby="sp-walkthrough-title">
+          <div class="sp-section-heading"><h2 id="sp-walkthrough-title">A walk through the model</h2><span>Explore the workflow</span></div>
+          <div class="sp-step-buttons" role="group" aria-label="Model workflow">
+            <button type="button" class="cursor-interaction" data-step="data" aria-pressed="false">The data</button>
+            <button type="button" class="cursor-interaction" data-step="preparation" aria-pressed="false">Preparation</button>
+            <button type="button" class="cursor-interaction" data-step="network" aria-pressed="true">The network</button>
+            <button type="button" class="cursor-interaction" data-step="evaluation" aria-pressed="false">Evaluation</button>
+          </div>
+          <div class="sp-model" role="img" aria-label="Model architecture: 27 input features, hidden layers of 256 ReLU, 64 tanh and 32 ReLU units, and seven softmax outputs. Dropout rate 0.2 after each hidden layer.">
+            <div class="sp-layer"><span>INPUT</span><strong>27</strong><small>features</small></div>
+            <div class="sp-layer"><span>HIDDEN</span><strong>256</strong><small>ReLU</small></div>
+            <div class="sp-layer"><span>HIDDEN</span><strong>64</strong><small>tanh</small></div>
+            <div class="sp-layer"><span>HIDDEN</span><strong>32</strong><small>ReLU</small></div>
+            <div class="sp-layer"><span>OUTPUT</span><strong>7</strong><small>softmax</small></div>
+          </div>
+          <p class="sp-model-caption">Dropout: 0.2 after each hidden layer · Adam optimizer</p>
+          <div class="sp-step-detail" aria-live="polite"><h3 data-step-title>The architecture follows the data.</h3><p data-step-copy>The network takes 27 measurements, passes them through three hidden layers, and produces probabilities for seven fault classes. The predicted label is the class with the largest probability.</p></div>
+        </section>
+      </article>
+      <aside class="sp-sidebar" aria-label="Project facts">
+        <div class="sp-facts"><h2>At a glance</h2><dl><div><dt>Dataset</dt><dd>UCI Steel Plates Faults</dd></div><div><dt>Observations</dt><dd>1,941</dd></div><div><dt>Input features</dt><dd>27 numeric measurements</dd></div><div><dt>Output</dt><dd>7 defect classes</dd></div><div><dt>Tools</dt><dd>Python, TensorFlow/Keras,<br>scikit-learn</dd></div></dl></div>
+        <div class="sp-scope"><h3>What the model sees</h3><p>Measurements extracted from an inspection region. Raw images are outside this model’s input.</p></div>
+      </aside>
+    </div>
+    <section class="sp-results" aria-labelledby="sp-results-heading">
+      <div class="sp-section-heading"><div><p class="sp-eyebrow">LOOKING BEYOND OVERALL ACCURACY</p><h2 id="sp-results-heading">Which faults did it recognize?</h2></div><div class="sp-model-buttons" role="group" aria-label="Select saved model results"><button type="button" class="cursor-interaction" data-result="standard" aria-pressed="true">Standard MLP</button><button type="button" class="cursor-interaction" data-result="weighted" aria-pressed="false">Class-weighted MLP</button></div></div>
+      <div class="sp-results-grid"><figure><img class="sp-confusion" src={standardFigure} data-standard-src={standardFigure} data-weighted-src={weightedFigure} width="762" height="690" alt="Confusion matrix for the standard MLP, from the saved project notebook"><figcaption data-result-caption>Standard MLP · saved notebook output</figcaption></figure><div class="sp-interpretation"><h3>A useful result has more than one number.</h3><p>The confusion matrix shows where predictions are correct and which classes are confused with one another.</p><p>Compare the standard and class-weighted runs to explore how recognition differs across fault types.</p><div class="sp-result-note"><strong>Reading the figure</strong><p>Rows show true fault classes. Columns show predicted classes. The diagonal contains correct predictions.</p></div><p class="sp-small">These are two recorded notebook runs. Batch size and maximum epochs also differ between them.</p></div></div>
+    </section>
+    <section class="sp-takeaways" aria-labelledby="sp-takeaways-title"><h2 id="sp-takeaways-title">What this project brings together</h2><div class="sp-takeaway-grid"><div><h3>Matching the model to the data</h3><p>A feature-based classification problem calls for a different approach than a raw-image recognition task.</p></div><div><h3>Keeping evaluation honest</h3><p>The scaler is fitted on training data. Validation and test data are transformed using that same fitted scaler.</p></div><div><h3>Seeing the rare classes</h3><p>Class-level precision, recall, and confusion matrices reveal behavior that overall accuracy can hide.</p></div></div></section>
+    <details class="sp-code" id="sp-model-code"><summary>Model implementation</summary><pre><code>model = keras.Sequential([
+    keras.layers.Input(shape=(27,)),
+    keras.layers.Dense(256, activation="relu"),
+    keras.layers.Dropout(0.2),
+    keras.layers.Dense(64, activation="tanh"),
+    keras.layers.Dropout(0.2),
+    keras.layers.Dense(32, activation="relu"),
+    keras.layers.Dropout(0.2),
+    keras.layers.Dense(7, activation="softmax")
+])
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=0.005),
+    loss="categorical_crossentropy",
+    metrics=["accuracy"]
+)</code></pre><p class="sp-small">Architecture and optimizer excerpt from the project notebook. The full training and evaluation workflow is available in the linked GitHub repository.</p></details>
+    <details class="sp-project-notes"><summary>Project context and writing assistance</summary><p>This work was completed as a course project. Generative AI assisted with writing the accompanying report.</p><p>The figures shown here come from saved notebook outputs. They are examples from recorded training runs; results can vary across runs.</p>
+      {project.links.presentation && <p><a href={project.links.presentation} download>Download the original PowerPoint presentation</a>.</p>}</details>
+  
+  </div>
+</article>
+<style>
+
+#steel-plate-project{--sp-cream:#FAF6EF;--sp-navy:#203764;--sp-brown:#5C4832;--sp-line:#D7D0C8;--sp-paper:#F4EFE7;--sp-gold:#A48A63;width:100%;background:var(--sp-cream);font:16px/1.7 Lora,Georgia,serif;color:var(--sp-navy)!important;-webkit-text-fill-color:var(--sp-navy)!important;color-scheme:light}
+#steel-plate-project *{box-sizing:border-box;color:var(--sp-navy)!important;-webkit-text-fill-color:var(--sp-navy)!important}
+#steel-plate-project h1,#steel-plate-project h2,#steel-plate-project h3,#steel-plate-project p,#steel-plate-project figure,#steel-plate-project dl,#steel-plate-project dd{margin:0}
+#steel-plate-project h1,#steel-plate-project h2,#steel-plate-project h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;line-height:1.12}
+#steel-plate-project h1{font-size:clamp(35px,5.3vw,55px);letter-spacing:-.9px;margin:13px 0 19px}
+#steel-plate-project h2{font-size:31px;letter-spacing:-.3px}
+#steel-plate-project h3{font-size:25px}
+#steel-plate-project a{text-decoration:none;text-underline-offset:4px}
+#steel-plate-project a:hover{text-decoration:underline}
+#steel-plate-project button{font:inherit;text-align:left}
+#steel-plate-project [hidden]{display:none!important}
+#steel-plate-project .sp-header{padding:19px 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--sp-line)}
+#steel-plate-project .sp-brand{display:flex;align-items:center;gap:12px;font:500 11px/1.4 Inter,Arial,sans-serif;letter-spacing:1.3px}
+#steel-plate-project .sp-crest{width:48px;height:48px;border-radius:50%;display:block}
+#steel-plate-project nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;font:13px/1.5 Inter,Arial,sans-serif}
+#steel-plate-project nav [aria-current]{border-bottom:1px solid var(--sp-brown);padding-bottom:5px}
+#steel-plate-project .sp-page-body{max-width:1280px;margin:0 auto;padding:24px clamp(1.25rem,4vw,3rem) 30px}
+#steel-plate-project .sp-breadcrumb{display:flex;flex-wrap:wrap;gap:10px;font:12px/1.5 Inter,Arial,sans-serif;margin-bottom:29px}
+#steel-plate-project .sp-title-block{padding-bottom:30px;border-bottom:1px solid var(--sp-line)}
+#steel-plate-project .sp-eyebrow{font:500 11px/1.6 Inter,Arial,sans-serif;letter-spacing:1.1px}
+#steel-plate-project .sp-lead{font-size:17px;line-height:1.7;max-width:810px}
+#steel-plate-project .sp-project-context{font:14px/1.6 Lora,Georgia,serif;margin:0 0 18px}
+#steel-plate-project .sp-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:23px}
+#steel-plate-project .sp-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#E8DDCC;border:1px solid var(--sp-gold);padding:10px 15px;min-height:44px;font:14px/1.4 Inter,Arial,sans-serif}
+#steel-plate-project .sp-action span{font-size:11px}
+#steel-plate-project .sp-action:hover{background:#DCC9AB}
+#steel-plate-project .sp-content-grid{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:38px;padding-top:31px}
+#steel-plate-project .sp-content-grid article>section>p{margin-top:15px;font-size:15px}
+#steel-plate-project .sp-facts{padding:20px;background:var(--sp-paper);border-top:2px solid var(--sp-gold)}
+#steel-plate-project .sp-facts h2{font-size:27px;margin-bottom:18px}
+#steel-plate-project .sp-facts dl{font:13px/1.6 Inter,Arial,sans-serif}
+#steel-plate-project .sp-facts dl>div{margin-bottom:16px}
+#steel-plate-project .sp-facts dl>div:last-child{margin-bottom:0}
+#steel-plate-project .sp-facts dt{font-size:11px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+#steel-plate-project .sp-facts dd{font-size:13px}
+#steel-plate-project .sp-scope{padding:20px 0}
+#steel-plate-project .sp-scope h3{font-size:23px;margin-bottom:9px}
+#steel-plate-project .sp-scope p{font-size:13px;line-height:1.7}
+#steel-plate-project .sp-walkthrough{margin-top:30px}
+#steel-plate-project .sp-section-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+#steel-plate-project .sp-section-heading>span{font:11px/1.5 Inter,Arial,sans-serif}
+#steel-plate-project .sp-step-buttons,#steel-plate-project .sp-model-buttons{display:flex;flex-wrap:wrap;gap:7px;font:12px/1.4 Inter,Arial,sans-serif}
+#steel-plate-project .sp-step-buttons button,#steel-plate-project .sp-model-buttons button{border:1px solid var(--sp-line);background:var(--sp-cream);padding:8px 11px;min-height:38px}
+#steel-plate-project button[aria-pressed=true]{background:#E1D0B5;border-color:var(--sp-brown)}
+#steel-plate-project .sp-model{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;margin-top:18px;padding:17px 12px;background:#EDE5D7}
+#steel-plate-project .sp-layer{text-align:center;background:var(--sp-cream);border:1px solid #C9BAA3;padding:12px 3px;min-width:0}
+#steel-plate-project .sp-layer span{display:block;font:11px/1.4 Inter,Arial,sans-serif;letter-spacing:.6px}
+#steel-plate-project .sp-layer strong{display:block;font:400 31px/1.2 'Cormorant Garamond',Georgia,serif;margin:5px 0}
+#steel-plate-project .sp-layer small{display:block;font:11px/1.3 Inter,Arial,sans-serif}
+#steel-plate-project .sp-model-caption{font:11px/1.6 Inter,Arial,sans-serif;margin-top:9px!important}
+#steel-plate-project .sp-step-detail{border-left:2px solid var(--sp-gold);padding:0 0 0 15px;margin-top:21px;min-height:119px}
+#steel-plate-project .sp-step-detail h3{font-size:24px;margin-bottom:9px}
+#steel-plate-project .sp-step-detail p{font-size:14px;line-height:1.7}
+#steel-plate-project .sp-results{margin-top:30px;padding-top:25px;border-top:1px solid var(--sp-line)}
+#steel-plate-project .sp-results .sp-eyebrow{margin-bottom:7px}
+#steel-plate-project .sp-results-grid{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:30px;align-items:start}
+#steel-plate-project .sp-results figure{min-width:0}
+#steel-plate-project .sp-confusion{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--sp-line)}
+#steel-plate-project figcaption{font:11px/1.5 Inter,Arial,sans-serif;margin-top:9px}
+#steel-plate-project .sp-interpretation h3{font-size:27px;margin-top:6px;margin-bottom:15px}
+#steel-plate-project .sp-interpretation>p{font-size:14px;line-height:1.8;margin-bottom:17px}
+#steel-plate-project .sp-result-note{border-top:1px solid var(--sp-gold);padding-top:17px;margin:23px 0 20px}
+#steel-plate-project .sp-result-note strong{font:500 13px/1.5 Inter,Arial,sans-serif}
+#steel-plate-project .sp-result-note p{font-size:13px;margin-top:9px;line-height:1.8}
+#steel-plate-project .sp-small{font:12px/1.7 Inter,Arial,sans-serif!important}
+#steel-plate-project .sp-takeaways{margin-top:30px;border-top:1px solid var(--sp-line);padding-top:25px}
+#steel-plate-project .sp-takeaway-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:23px}
+#steel-plate-project .sp-takeaway-grid h3{font-size:24px;margin-bottom:11px}
+#steel-plate-project .sp-takeaway-grid p{font-size:14px;line-height:1.8}
+#steel-plate-project .sp-code{margin-top:29px;border-top:1px solid var(--sp-line);padding-top:18px}
+#steel-plate-project summary{font:14px/1.6 Inter,Arial,sans-serif}
+#steel-plate-project pre{background:#EEE6D9;border:1px solid var(--sp-line);padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 monospace;margin:18px 0}
+#steel-plate-project code{font:inherit;background:transparent}
+#steel-plate-project .sp-project-notes{margin:20px 0 28px}
+#steel-plate-project .sp-project-notes p{font-size:13px;line-height:1.8;margin-top:13px;max-width:760px}
+#steel-plate-project footer{border-top:1px solid var(--sp-line);padding:20px 34px;display:flex;align-items:center;justify-content:space-between;gap:15px;font:12px/1.6 Inter,Arial,sans-serif}
+#steel-plate-project footer div{display:flex;gap:22px}
+@media(max-width:780px){#steel-plate-project .sp-header{padding:17px 23px;flex-wrap:wrap}#steel-plate-project nav{gap:20px}#steel-plate-project .sp-page-body{padding:22px 23px 0}#steel-plate-project .sp-content-grid{grid-template-columns:minmax(0,1fr) 170px;gap:23px}#steel-plate-project .sp-facts{padding:16px}#steel-plate-project .sp-results-grid{grid-template-columns:minmax(0,1fr) 200px;gap:20px}#steel-plate-project .sp-model{padding:13px 7px;gap:5px}#steel-plate-project .sp-layer strong{font-size:28px}#steel-plate-project .sp-layer span{font-size:11px}#steel-plate-project .sp-takeaway-grid{gap:18px}#steel-plate-project footer{padding:20px 23px}}
+@media(max-width:580px){#steel-plate-project .sp-header{padding:16px 18px;gap:16px}#steel-plate-project nav{width:100%;justify-content:space-between;gap:10px;font-size:12px}#steel-plate-project .sp-brand{font-size:11px}#steel-plate-project .sp-page-body{padding:20px 18px 0}#steel-plate-project .sp-breadcrumb{font-size:11px;margin-bottom:24px}#steel-plate-project h1{font-size:36px;line-height:1.08}#steel-plate-project h1 br{display:none}#steel-plate-project .sp-lead{font-size:16px}#steel-plate-project .sp-content-grid{grid-template-columns:1fr;gap:25px}#steel-plate-project .sp-sidebar{display:grid;grid-template-columns:1fr 1fr;gap:18px}#steel-plate-project .sp-facts{padding:15px}#steel-plate-project .sp-scope{padding-top:16px}#steel-plate-project .sp-facts h2{font-size:25px}#steel-plate-project .sp-results-grid{grid-template-columns:1fr}#steel-plate-project .sp-interpretation h3{font-size:26px}#steel-plate-project .sp-takeaway-grid{grid-template-columns:1fr;gap:21px}#steel-plate-project .sp-layer strong{font-size:27px}#steel-plate-project .sp-layer span{font-size:11px;letter-spacing:0}#steel-plate-project .sp-layer small{font-size:11px}#steel-plate-project .sp-layer{padding:10px 2px}#steel-plate-project .sp-step-detail{min-height:155px}#steel-plate-project footer{padding:18px;flex-wrap:wrap}}
+@media(max-width:370px){#steel-plate-project .sp-sidebar{grid-template-columns:1fr}#steel-plate-project .sp-model{grid-template-columns:1fr;background:transparent;padding:0;gap:7px}#steel-plate-project .sp-layer{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;gap:15px}#steel-plate-project .sp-layer span,#steel-plate-project .sp-layer small{font-size:11px}#steel-plate-project .sp-layer strong{margin:0}#steel-plate-project .sp-title-block h1{font-size:32px}}
+@media(pointer:coarse){#steel-plate-project button,#steel-plate-project nav a{min-height:44px}#steel-plate-project nav a{display:inline-flex;align-items:center}}
+
+</style>
+<script>
+  const root = document.getElementById('steel-plate-project');
+  if (root) {
+    const steps: Record<string, { title: string; copy: string }> = {
+      data: {
+        title: 'The input is a set of measurements.',
+        copy: 'The dataset contains 1,941 observations and 27 numeric features. Seven labels describe fault categories. Uneven class frequencies make rare-class performance important.',
+      },
+      preparation: {
+        title: 'Fit preprocessing on the training data.',
+        copy: 'A stratified split allocates approximately 70% of observations to training and 15% each to validation and testing. StandardScaler is fitted on the training set, then applied to the other two sets.',
+      },
+      network: {
+        title: 'The architecture follows the data.',
+        copy: 'The network takes 27 measurements, passes them through three hidden layers, and produces probabilities for seven fault classes. The predicted label is the class with the largest probability.',
+      },
+      evaluation: {
+        title: 'Inspect the mistakes, not just the total.',
+        copy: 'The notebook evaluates precision, recall, F1-score, and confusion matrices for standard and class-weighted training. The class-weighted run uses inverse-frequency weights calculated from the training labels.',
+      },
+    };
+    const stepButtons = root.querySelectorAll<HTMLButtonElement>('[data-step]');
+    const stepTitle = root.querySelector<HTMLElement>('[data-step-title]');
+    const stepCopy = root.querySelector<HTMLElement>('[data-step-copy]');
+    stepButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const step = steps[button.dataset.step ?? ''];
+        if (!step || !stepTitle || !stepCopy) return;
+        stepButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        stepTitle.textContent = step.title;
+        stepCopy.textContent = step.copy;
+      });
+    });
+
+    const figure = root.querySelector<HTMLImageElement>('.sp-confusion');
+    const caption = root.querySelector<HTMLElement>('[data-result-caption]');
+    const resultButtons = root.querySelectorAll<HTMLButtonElement>('[data-result]');
+    resultButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        if (!figure || !caption) return;
+        const weighted = button.dataset.result === 'weighted';
+        const src = weighted ? figure.dataset.weightedSrc : figure.dataset.standardSrc;
+        if (!src) return;
+        resultButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        figure.src = src;
+        figure.alt = `Confusion matrix for the ${weighted ? 'class-weighted' : 'standard'} MLP, from the saved project notebook`;
+        caption.textContent = `${weighted ? 'Class-weighted MLP' : 'Standard MLP'} · saved notebook output`;
+      });
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-open-code]')?.addEventListener('click', () => {
+      const code = root.querySelector<HTMLDetailsElement>('.sp-code');
+      if (!code) return;
+      code.open = true;
+      code.scrollIntoView({ block: 'nearest' });
+    });
+  }
+</script>

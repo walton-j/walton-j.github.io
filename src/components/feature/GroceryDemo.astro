@@ -1,0 +1,82 @@
+---
+import '../../styles/demos.css';
+import PythonExample from './PythonExample.astro';
+import python from '../../examples/gogrocery/grocery_demo.py?raw';
+---
+<div class="demo" id="grocery-demo">
+  <p class="demo-note">Walmart scraping concept, using an invented product listing. Every price and price history below is illustrative; no live Walmart data is collected.</p>
+  <div class="demo-flow" aria-label="Grocery planning workflow">
+    <div><strong>Collect</strong><span class="demo-small">Extract product, package size, and price from saved HTML.</span></div>
+    <div><strong>Compare</strong><span class="demo-small">Track the same packages over time and normalize prices.</span></div>
+    <div><strong>Choose</strong><span class="demo-small">Buy whole packages that meet the plan at the lowest cost.</span></div>
+  </div>
+  <section class="demo-section" aria-labelledby="grocery-planner-heading">
+    <h2 id="grocery-planner-heading">Build a small grocery basket</h2>
+    <p>Choose a week and a planning horizon. The model needs two grain portions, one protein portion, and one produce portion per day. These are example planning units, not a nutrition prescription.</p>
+    <div class="demo-controls">
+      <label for="grocery-days">Days to plan: <output id="grocery-days-value">7</output><input id="grocery-days" type="range" min="1" max="10" value="7" /></label>
+      <label for="grocery-budget">Budget: <output id="grocery-budget-value">$20</output><input id="grocery-budget" type="range" min="5" max="35" value="20" /></label>
+      <label for="grocery-week">Price snapshot<select id="grocery-week">{Array.from({length:8},(_,i)=><option value={i} selected={i===7}>Sample week {i+1}</option>)}</select></label>
+    </div>
+    <div class="demo-columns">
+      <div class="demo-panel">
+        <h3>Extracted sample catalog</h3>
+        <div class="demo-table-wrap" tabindex="0" aria-label="Sample products and package prices"><table><caption>Prices per package in the selected sample week.</caption><thead><tr><th>Product</th><th>Portions</th><th>Price</th></tr></thead><tbody id="grocery-catalog"></tbody></table></div>
+      </div>
+      <div class="demo-panel" aria-live="polite" aria-atomic="true">
+        <h3>Least-cost feasible basket</h3>
+        <div id="grocery-basket"></div>
+        <p class="demo-small">Up to three packages of each item; at most 70 total portions. Whole-package choices make this an integer program.</p>
+      </div>
+    </div>
+    <p class="demo-small">Try planning six days, then compare sample weeks 1 and 4. The change in egg prices can change which protein packages the model chooses.</p>
+  </section>
+  <section class="demo-section" aria-labelledby="grocery-volatility-heading">
+    <h2 id="grocery-volatility-heading">Which prices move the most?</h2>
+    <p>A cheap item this week may not stay cheap. This view shows how GoGrocery could compare grocery categories across repeated observations. The changes here were invented to demonstrate the method.</p>
+    <div class="demo-columns">
+      <div>
+        <label for="grocery-category">Category<select id="grocery-category"><option>Grains</option><option selected>Protein</option><option>Produce</option></select></label>
+        <svg id="grocery-price-chart" class="demo-chart" viewBox="0 0 560 265" role="img" aria-labelledby="grocery-chart-title grocery-chart-desc"><title id="grocery-chart-title">Illustrative category price index</title><desc id="grocery-chart-desc">Eight invented weekly observations. The first week equals 100.</desc><g id="grocery-chart-content"></g></svg>
+        <p class="demo-small" id="grocery-chart-summary"></p>
+      </div>
+      <div class="demo-panel">
+        <div class="demo-table-wrap" tabindex="0" aria-label="Illustrative category variability"><table><caption>Variability across eight sample weeks</caption><thead><tr><th>Category</th><th>Price-index CV</th></tr></thead><tbody id="grocery-variability"></tbody></table></div>
+        <p class="demo-small">Each product starts at 100 in week 1. A category index averages its products’ relative prices. CV is the population standard deviation divided by the mean, expressed as a percent. It includes trends as well as fluctuations.</p>
+      </div>
+    </div>
+  </section>
+  <section class="demo-section">
+    <h2>What is being optimized?</h2>
+    <p>The decision is how many packages of each product to buy. Minimize total price, meet each category’s portion requirement, and stay within the budget and storage limit. A product’s unit price matters, but package sizes and leftover portions can change the best combination.</p>
+    <p>The small demo checks all 4,096 possible baskets exactly. A larger catalog would use a solver such as <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html">SciPy’s mixed-integer optimizer</a>. Preferences, nutrition, shelf life, store availability, and price uncertainty would be further modeling choices.</p>
+    <p>The <a href="/projects/inventory-optimizer/">inventory example</a> explores the other side of that decision: how much to keep on hand, and how stock ages before it gets used.</p>
+    <p>For a Walmart-specific collector, product identifiers, location, package units, availability, and observation time would need to be retained. The Python example below teaches extraction with a saved mock listing; it is not a working Walmart scraper.</p>
+  </section>
+  <PythonExample code={python} href="/project-materials/gogrocery/gogrocery-python.zip" filename="gogrocery-python.zip" command="python3 grocery_demo.py" note="Unzip the example first and keep sample-listing.html beside the script. Both files use only the Python standard library." />
+</div>
+<script>
+  import { groceryItems, groceryGroups, chooseBasket, categoryPrices } from '../../lib/projectDemos';
+  const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const days = get<HTMLInputElement>('grocery-days'), budget = get<HTMLInputElement>('grocery-budget'), week = get<HTMLSelectElement>('grocery-week'), category = get<HTMLSelectElement>('grocery-category');
+  const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+  function updateBasket() {
+    const d = Number(days.value), b = Number(budget.value) * 100, w = Number(week.value);
+    get('grocery-days-value').textContent = String(d); get('grocery-budget-value').textContent = money(b);
+    get('grocery-catalog').innerHTML = groceryItems.map(item => `<tr><th scope="row">${item.name}<br><span class="demo-small">${item.group}</span></th><td>${item.portions}</td><td>${money(item.prices[w])}</td></tr>`).join('');
+    const basket = chooseBasket(d, b, w);
+    const target = `<p class="demo-small">Required: ${2*d} grain, ${d} protein, and ${d} produce portions.</p>`;
+    get('grocery-basket').innerHTML = basket ? `${target}<dl class="demo-metrics"><div><dt>Total price</dt><dd>${money(basket.cost)}</dd></div><div><dt>Budget remaining</dt><dd>${money(b-basket.cost)}</dd></div></dl><ul>${basket.quantities.map((q,i)=>q?`<li>${q} × ${groceryItems[i].name}</li>`:'').join('')}</ul><p class="demo-small">${basket.portions} purchased portions; ${basket.portions-4*d} beyond the category minimums.</p>` : `${target}<p>No basket meets all constraints. Increase the budget or plan fewer days.</p>`;
+  }
+  function updateChart() {
+    const { index } = categoryPrices(category.value);
+    const min = 90, max = 150, x = (i:number) => 50 + i * 470/7, y = (v:number) => 215 - (v-min)*170/(max-min);
+    const ticks = [90,100,125,150].map(v=>`<line x1="50" y1="${y(v)}" x2="520" y2="${y(v)}" stroke="#D7D0C8"/><text x="10" y="${y(v)+4}">${v}</text>`).join('');
+    get('grocery-chart-content').innerHTML = `${ticks}<polyline points="${index.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#203764" stroke-width="3"/>${index.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#5C4832"/><text x="${x(i)}" y="242" text-anchor="middle">${i+1}</text>`).join('')}<text x="285" y="263" text-anchor="middle">Sample week</text>`;
+    get('grocery-chart-title').textContent = `${category.value}: illustrative price index`;
+    get('grocery-chart-summary').textContent = `${category.value} index by week: ${index.map(v=>v.toFixed(1)).join(', ')}. Week 1 = 100.`;
+  }
+  get('grocery-variability').innerHTML = groceryGroups.map(group=>`<tr><th scope="row">${group}</th><td>${categoryPrices(group).variability.toFixed(1)}%</td></tr>`).join('');
+  [days,budget].forEach(input=>input.addEventListener('input',updateBasket)); week.addEventListener('change',updateBasket); category.addEventListener('change',updateChart);
+  updateBasket(); updateChart();
+</script>

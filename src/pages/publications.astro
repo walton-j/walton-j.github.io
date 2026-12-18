@@ -1,4 +1,42 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro'; import PublicationCard from '../components/cards/PublicationCard.astro'; import {getCollection} from 'astro:content'; const pubs=(await getCollection('publications')).sort((a,b)=>b.data.year-a.data.year); const types=['All',...new Set(pubs.map(p=>p.data.type))];
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationCard from '../components/cards/PublicationCard.astro';
+import { getCollection } from 'astro:content';
+
+const pubs = await getCollection('publications');
+const categories = [
+  { type: 'Conference Paper', title: 'Conference proceedings', id: 'conference-proceedings' },
+  { type: 'Working Manuscript', title: 'Working manuscripts', id: 'working-manuscripts' },
+  { type: 'Talk', title: 'Conference talks', id: 'conference-talks' },
+  { type: 'Poster', title: 'Poster presentations', id: 'poster-presentations' },
+];
+const groups = categories.map(category => ({
+  ...category,
+  entries: pubs.filter(p => p.data.type === category.type)
+    .sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || (b.data.month ?? 0) - (a.data.month ?? 0)),
+})).filter(group => group.entries.length > 0);
 ---
-<BaseLayout title="Publications" description="Publications, conference papers, working papers, posters, and talks by Joseph A. Walton."><section class="mx-auto max-w-site px-pageX py-sectionY"><h1 class="font-heading text-5xl font-medium text-navy">Publications</h1><p class="mt-4">A selection of research publications and presentations.</p><div class="mt-8 flex flex-wrap gap-5 border-b border-border" aria-label="Publication filters">{types.map((t,i)=><button class="filter-button border-b-2 border-transparent pb-3 font-sans text-xs" data-filter={t} aria-pressed={i===0?'true':'false'}>{t}</button>)}</div><div class="mt-7 space-y-5">{pubs.map(p=><PublicationCard publication={p.data}/>)}</div></section><script is:inline>const bs=[...document.querySelectorAll('.filter-button')],cards=[...document.querySelectorAll('.publication-card')];bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');cards.forEach(c=>c.hidden=b.dataset.filter!=='All'&&c.dataset.type!==b.dataset.filter)}));</script></BaseLayout>
+<BaseLayout title="Publications" description="Conference proceedings, working manuscripts, talks, and poster presentations by Joseph A. Walton.">
+  <section class="mx-auto max-w-site px-pageX py-sectionY">
+    <h1 class="font-heading text-5xl font-medium text-navy">Publications</h1>
+    <p class="mt-4 max-w-3xl">Papers, work in progress, and the talks and posters I’ve shared along the way.</p>
+    <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-b border-border" role="group" aria-label="Publication filters">
+      <button class="filter-button border-b-2 border-transparent pb-3 font-sans text-sm" data-filter="All" aria-pressed="true">All</button>
+      {groups.map(group => <button class="filter-button border-b-2 border-transparent pb-3 font-sans text-sm" data-filter={group.type} aria-pressed="false">{group.title}</button>)}
+    </div>
+    <div class="mt-10 space-y-12">
+      {groups.map(group => <section class="publication-group" data-type={group.type} aria-labelledby={group.id}>
+        <h2 id={group.id} class="mb-5 font-heading text-3xl font-medium text-navy">{group.title}</h2>
+        <div class="space-y-5">{group.entries.map(entry => <PublicationCard publication={entry.data} />)}</div>
+      </section>)}
+    </div>
+  </section>
+  <script>
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-button');
+    const groups = document.querySelectorAll<HTMLElement>('.publication-group');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      groups.forEach(group => { group.hidden = button.dataset.filter !== 'All' && group.dataset.type !== button.dataset.filter; });
+    }));
+  </script>
+</BaseLayout>

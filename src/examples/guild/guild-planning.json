@@ -1,0 +1,14 @@
+{
+  "materials": [
+    {"id":"tea","name":"Green Tea Leaf","stock":60,"rate":180},
+    {"id":"silkweed","name":"Silkweed","stock":50,"rate":120},
+    {"id":"snow","name":"Snow Lily","stock":20,"rate":90},
+    {"id":"fools","name":"Fool’s Cap","stock":10,"rate":30},
+    {"id":"vial","name":"Crystal Vial","stock":160,"rate":null}
+  ],
+  "recipes": [
+    {"id":"jade","name":"Potion of the Jade Serpent","role":"Intellect","herb":"silkweed","players":4,"ready":20,"source":"https://www.wowhead.com/mop-classic/spell=114757/potion-of-the-jade-serpent"},
+    {"id":"virmen","name":"Virmen’s Bite","role":"Agility","herb":"snow","players":4,"ready":20,"source":"https://www.wowhead.com/mop-classic/spell=114765/virmens-bite"},
+    {"id":"mogu","name":"Potion of Mogu Power","role":"Strength","herb":"fools","players":2,"ready":10,"source":"https://www.wowhead.com/mop-classic/spell=114760/potion-of-mogu-power"}
+  ]
+}

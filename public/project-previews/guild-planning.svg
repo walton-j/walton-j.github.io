@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+  <rect width="560" height="340" fill="#F4EFE7"/>
+  <text x="30" y="44" fill="#5C4832" font-family="Georgia,serif" font-size="25">Guild resource planning</text>
+  <g stroke="#A48A63" stroke-width="2" fill="#FAF6EF">
+    <rect x="34" y="77" width="119" height="165" rx="3"/>
+    <path d="M53 77v165M153 103h10v29h-10M153 149h10v29h-10M153 195h10v29h-10"/>
+    <rect x="200" y="86" width="151" height="146"/>
+    <path d="M200 118h151M200 147h151M200 176h151M200 205h151M250 118v114M301 118v114"/>
+    <path d="M410 104h31v39l15 23v63h-61v-63l15-23zM481 128h23v31l13 19v51h-49v-51l13-19z"/>
+  </g>
+  <g fill="#C4AE8A">
+    <rect x="68" y="103" width="68" height="9"/>
+    <rect x="68" y="130" width="55" height="5"/>
+    <rect x="68" y="148" width="63" height="5"/>
+    <rect x="68" y="166" width="48" height="5"/>
+    <path d="M397 181h57v46h-57zM470 192h45v35h-45z"/>
+  </g>
+  <g stroke="#203764" stroke-width="2" fill="none"><path d="M208 107h55M309 128l7 7 14-15M259 160l7 7 14-15M309 190l7 7 14-15"/></g>
+  <g fill="#203764" font-family="Arial,sans-serif" font-size="14"><text x="63" y="265">Binder</text><text x="225" y="265">Spreadsheets</text><text x="412" y="265">Supplies</text></g>
+  <text x="30" y="310" fill="#5C4832" font-family="Georgia,serif" font-size="19">Materials. Potions. A team to prepare.</text>
+</svg>

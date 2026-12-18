@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>; heading?: 'h2' | 'h3'; }
+const { project, heading = 'h3' } = Astro.props;
+const { data, id } = project;
+const Heading = heading;
+const previews: Record<string, string> = {
+  'queueing-calculator': '/project-previews/queueing.svg',
+  'machine-repair-simulator': '/project-previews/repair.svg',
+  'rl-queue-controller': '/project-previews/queue-control.svg',
+};
+const image = data.image ?? previews[id];
+const statusLabels = { concept: 'Concept', prototype: 'Prototype', active: 'Active project', completed: 'Completed project', archived: 'Archived project' };
+---
+<article class="project-row">
+  <div class="project-row__visual" aria-hidden="true">
+    {image ? <img src={image} alt="" width="560" height="340" loading="lazy" /> :
+      <div class="project-row__fallback"><span>{data.methods[0] ?? 'Decision systems'}</span><p>{data.title}</p></div>}
+  </div>
+  <div class="project-row__content">
+    <p class="project-row__meta">{data.methods.slice(0, 2).join(' · ')}<span>{statusLabels[data.status]}</span></p>
+    <Heading class="project-row__title"><a href={`/projects/${id}/`}>{data.title}</a></Heading>
+    <p class="project-row__description">{data.description}</p>
+    <p class="project-row__formats">{[id === 'queueing-calculator' || data.links.demo ? 'Interactive tool' : null, data.links.pdf ? 'Paper / report' : null, data.links.arxiv ? 'arXiv' : null, data.links.poster ? 'Poster' : null, data.links.slides || data.links.presentation ? 'Presentation' : null, data.links.github || data.links.code ? 'GitHub' : null].filter(Boolean).join(' · ')}</p>
+    <a class="project-row__link" href={`/projects/${id}/`}>Explore project<span class="sr-only">: {data.title}</span></a>
+  </div>
+</article>
+<style>
+  .project-row { display: grid; grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 4vw, 3rem); border-top: 1px solid #D7D0C8; padding: 1.75rem 0; }
+  .project-row__visual { aspect-ratio: 28 / 17; background: #F4EFE7; border: 1px solid #D7D0C8; overflow: hidden; }
+  .project-row__visual img { width: 100%; height: 100%; object-fit: cover; }
+  .project-row__fallback { display: flex; flex-direction: column; justify-content: center; padding: 1.75rem; height: 100%; color: #5C4832; }
+  .project-row__fallback span, .project-row__meta, .project-row__formats, .project-row__link { font-family: Inter, sans-serif; }
+  .project-row__fallback span { font-size: .875rem; }
+  .project-row__fallback p { margin-top: .75rem; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; line-height: 1.1; }
+  .project-row__content { min-width: 0; }
+  .project-row__meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .375rem 1.25rem; font-size: .8125rem; color: #5C4832; }
+  .project-row__meta span { color: #6B625A; }
+  .project-row__title { margin: .5rem 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.875rem, 3vw, 2.375rem); font-weight: 500; line-height: 1.1; }
+  .project-row__title a { text-decoration: none; }
+  .project-row__title a:hover { text-decoration: underline; }
+  .project-row__description { max-width: 62ch; font-size: 1rem; }
+  .project-row__formats { font-size: .8125rem; color: #6B625A; margin-top: .75rem; }
+  .project-row__formats:empty { display: none; }
+  .project-row__link { display: inline-block; margin-top: 1rem; font-size: .875rem; color: #5C4832; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 640px) { .project-row { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; } .project-row__visual { max-width: none; } }
+</style>

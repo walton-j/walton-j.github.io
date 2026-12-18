@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import LinearLesson from '../../components/feature/LinearLesson.astro';
+import PythonExample from '../../components/feature/PythonExample.astro';
+import simplex from '../../examples/product-mix/simplex_demo.py?raw';
+import simplexHref from '../../examples/product-mix/simplex_demo.py?url';
+import julia from '../../examples/product-mix/product_mix.jl?raw';
+import pulp from '../../examples/product-mix/product_mix_pulp.py?raw';
+---
+<BaseLayout title="Graphical method and simplex" description="A worked two-product linear program: connect a feasible-region graph, corner-point comparison, and simplex pivots, with Julia and Python companion examples.">
+  <article class="lesson mx-auto max-w-site px-pageX py-sectionY">
+    <Breadcrumbs items={[{label:'Teaching',href:'/teaching/'},{label:'Graphical method and simplex'}]} />
+    <header class="mt-8 max-w-4xl">
+      <p class="font-sans text-sm text-brown">A worked lesson in linear programming</p>
+      <h1 class="mt-2 font-heading text-5xl font-medium text-navy">One problem, two ways to solve it</h1>
+      <p class="mt-4 text-xl text-muted">See what the feasible region tells us, then follow the same solution through the simplex method.</p>
+      <p class="mt-5">This two-product mix follows my Desmos notes on an example from Hillier and Lieberman (2016). The objective lines in the notes have slope −80/129, so this walkthrough uses the normalized objective <strong>maximize z = 80x + 129y</strong>.</p>
+    </header>
+    <section class="model-summary mt-10 grid gap-6 lg:grid-cols-2" aria-labelledby="original-model-heading">
+      <div class="border border-border bg-paper p-cardPad">
+        <h2 id="original-model-heading">The original model</h2>
+        <p>Here, x and y are the two production levels, in the scale used by the graph.</p>
+        <p class="model-equation">Maximize z = 80x + 129y</p>
+        <ul class="model-equation space-y-2"><li>5x + 6y ≤ 100</li><li>x + 2y ≤ 30</li><li>x ≤ 6</li><li>y ≤ 12</li><li>x, y ≥ 0</li></ul>
+        <p class="mt-5 text-sm text-muted">The notes divide the right-hand sides by 100. We use those scaled values here and include nonnegative production, consistent with the polygon in the graph. This is a continuous LP.</p>
+      </div>
+      <div class="border-t border-border p-cardPad">
+        <h2>The original solution</h2>
+        <dl class="solution-values"><div><dt>Product x</dt><dd>5.6</dd></div><div><dt>Product y</dt><dd>12</dd></div><div><dt>Objective z</dt><dd>1,996</dd></div></dl>
+        <p>The optimum is where <strong>5x + 6y = 100</strong> meets <strong>y = 12</strong>. Substituting gives 5x + 72 = 100, so x = 28/5 = 5.6.</p>
+        <p class="mt-4">The graphical method locates that intersection. Simplex reaches it by changing the basis twice.</p>
+      </div>
+    </section>
+    <LinearLesson />
+    <section class="mt-12 border-t border-border pt-8" aria-labelledby="original-pivots-heading">
+      <h2 id="original-pivots-heading">Work through the original objective</h2>
+      <ol class="lesson-steps">
+        <li><strong>Start at (0, 0), z = 0.</strong> All four slacks are basic. The most negative objective-row coefficient is −129, so y enters. The eligible ratios are 100/6, 30/2, and 12/1. The minimum is 12, so s₄ leaves.</li>
+        <li><strong>Move to (0, 12), z = 1,548.</strong> Increasing x can still improve z. The eligible ratios are 28/5, 6/1, and 6/1. The minimum is 28/5 = 5.6, so s₁ leaves and x enters.</li>
+        <li><strong>Arrive at (5.6, 12), z = 1,996.</strong> The objective row is now z + 16s₁ + 33s₄ = 1,996. Since s₁ and s₄ are nonnegative, z cannot exceed 1,996. This point achieves that bound.</li>
+      </ol>
+    </section>
+    <section class="mt-12" aria-labelledby="graph-phenomena-heading">
+      <h2 id="graph-phenomena-heading">What the extra lines help explain</h2>
+      <div class="grid gap-8 md:grid-cols-2">
+        <section>
+          <h3>Equal-value lines and their normal</h3>
+          <p>The lines y = −(80/129)x + b represent 80x + 129y = 129b. Changing b slides the objective line. The positive-slope lines y = (129/80)x and y = (129/80)x + 3 are perpendicular to that family. Their direction is parallel to the gradient (80, 129), which points toward increasing z.</p>
+          <p>The normal lines are visual guides. They do not add constraints to the model.</p>
+        </section>
+        <section>
+          <h3>Why 15.473 is an approximation</h3>
+          <p>At the original optimum, the exact y-intercept is 1,996/129 = 15.472868… . The intercept 15.473 shown in the notes rounds that value. Used literally, it gives z = 1,996.017, a little above the true maximum.</p>
+          <p>The walkthrough computes from the constraints and objective directly; displayed decimal coordinates are rounded for readability.</p>
+        </section>
+        <section>
+          <h3>Binding, nonbinding, and redundant</h3>
+          <p>At the original optimum, the first capacity constraint and y ≤ 12 are binding. The other two slacks are both 0.4.</p>
+          <p>The constraint x + 2y ≤ 30 is redundant: x ≤ 6 and y ≤ 12 already imply it. The limit x ≤ 6 is nonbinding at this optimum, but it still cuts off other points. Nonbinding at one solution does not mean redundant.</p>
+        </section>
+        <section>
+          <h3>When a whole edge is optimal</h3>
+          <p>Select the objective 5x + 6y. Its equal-value lines are parallel to the first capacity boundary. Every feasible point on the edge from (5.6, 12) to (6, 35/3) then has the same maximum value, 100.</p>
+          <p>The tableau exposes a zero reduced-cost move. Use “Explore another optimum” to pivot to the other end of that edge.</p>
+        </section>
+      </div>
+    </section>
+    <PythonExample code={simplex} href={simplexHref} filename="simplex_demo.py" command="python3 simplex_demo.py" note="This standard-library example uses exact fractions and prints the original model’s pivot steps. It assumes the feasible initial slack basis used in this lesson; it is not a general-purpose LP solver." />
+    <section class="mt-12" aria-labelledby="solver-examples-heading">
+      <h2 id="solver-examples-heading">Write the same model in Julia or Python</h2>
+      <p>The companion models use Julia with JuMP and HiGHS, or Python with PuLP 4 and HiGHS. Both declare continuous, nonnegative variables and the same objective and constraints.</p>
+      <a class="demo-button mt-5" href="/teaching-materials/product-mix/product-mix-examples.zip" download>Download the companion examples</a>
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <details><summary>Julia · JuMP + HiGHS</summary><pre tabindex="0" aria-label="Julia JuMP model"><code>{julia}</code></pre></details>
+        <details><summary>Python · PuLP + HiGHS</summary><pre tabindex="0" aria-label="Python PuLP model"><code>{pulp}</code></pre></details>
+      </div>
+      <p class="mt-4 text-sm text-muted">The ZIP includes dependency instructions. The fraction-based Python walkthrough needs no extra packages; the solver companions require JuMP and HiGHS, or Python 3.12+ with PuLP 4 and its HiGHS extra. Solver software may use presolve or a different pivot path while reaching the same optimum.</p>
+      <p class="mt-4 text-sm">Package references: <a href="https://jump.dev/JuMP.jl/stable/tutorials/getting_started/getting_started_with_JuMP/" class="underline">JuMP’s getting-started guide</a> and <a href="https://github.com/coin-or/pulp" class="underline">PuLP’s documentation and installation notes</a>.</p>
+    </section>
+    <footer class="mt-12 border-t border-border pt-6 text-sm text-muted">
+      <p>Example attribution: Hillier and Lieberman (2016), following my teaching notes. <a href="https://www.desmos.com/calculator/xfza8n4xbx" class="underline">Open the original Desmos graph</a>. The explanations and interactive figures here are a new walkthrough of that model.</p>
+    </footer>
+  </article>
+</BaseLayout>
+<style>
+  .lesson :global(h2) { font:500 2rem/1.2 'Cormorant Garamond',Georgia,serif;color:#203764;margin:0 0 1rem; }
+  .lesson :global(h3) { font:500 1.6rem/1.25 'Cormorant Garamond',Georgia,serif;color:#203764;margin:1rem 0 .75rem; }
+  .lesson > section > p, .lesson > section > div > section > p { max-width:76ch;margin-top:1rem; }
+  .model-equation { font:1.05rem/1.7 ui-monospace,monospace;color:#203764;margin-top:1rem; }
+  .solution-values { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0; }
+  .solution-values dt { font:.875rem/1.5 Inter,sans-serif;color:#5C4832; }
+  .solution-values dd { font:2.5rem/1.2 'Cormorant Garamond',Georgia,serif;color:#203764;margin:0; }
+  .lesson-steps { list-style:decimal;margin:1.5rem 0;padding-left:1.5rem;max-width:76ch; }
+  .lesson-steps li { margin:1rem 0;padding-left:.25rem; }
+  details summary { cursor:pointer;font:.9375rem/1.5 Inter,sans-serif;color:#203764; }
+  pre { max-width:100%;overflow:auto;padding:1rem;margin-top:1rem;border:1px solid #D7D0C8;background:#F4EFE7;color:#203764;font:.8125rem/1.7 ui-monospace,monospace; }
+</style>

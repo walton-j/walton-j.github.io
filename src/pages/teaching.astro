@@ -1,4 +1,46 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="Teaching" description="Teaching philosophy, solver workshops, course interests, and instructional materials in operations research and analytics."><section class="mx-auto max-w-site px-pageX py-sectionY"><h1 class="font-heading text-5xl font-medium text-navy">Teaching</h1><p class="mt-4 max-w-3xl">I approach technical teaching as a translation problem: students should understand the model, see how it becomes code, and learn how to question the result.</p><div class="mt-10 grid gap-gridGap md:grid-cols-2"><article class="border border-border p-cardPad"><p class="font-sans text-xs uppercase tracking-wider text-brown">Workshop</p><h2 class="mt-2 font-heading text-3xl text-navy">Julia, JuMP, and HiGHS</h2><p class="mt-3">A hands-on solver session covering model formulation, decision variables, constraints, objectives, solution inspection, and debugging.</p></article><article class="border border-border p-cardPad"><p class="font-sans text-xs uppercase tracking-wider text-brown">Workshop</p><h2 class="mt-2 font-heading text-3xl text-navy">Python and PuLP</h2><p class="mt-3">A practical introduction to building and solving linear and mixed-integer optimization models in Python.</p></article></div><section class="mt-12 max-w-3xl"><h2 class="font-heading text-3xl text-navy">Teaching philosophy</h2><p class="mt-4">Students learn operations research most effectively when mathematical structure, computational implementation, and managerial interpretation remain connected. I emphasize transparent assumptions, validation, and communication rather than treating solver output as an answer by itself.</p><h2 class="mt-10 font-heading text-3xl text-navy">Course interests</h2><p class="mt-4">Operations research, stochastic modeling, simulation, queueing theory, decision analytics, reinforcement learning for operations, engineering economics, and applied optimization.</p></section></section></BaseLayout>
+<BaseLayout title="Teaching" description="Guest lecturing over two years for Operations Research 5414: the simplex method, solver-based problem solving, and Julia and Python examples with JuMP, HiGHS, and PuLP.">
+  <section class="mx-auto max-w-site px-pageX py-sectionY">
+    <h1 class="font-heading text-5xl font-medium text-navy">Teaching</h1>
+    <p class="mt-4 max-w-3xl">Over two years, I’ve served as a guest lecturer for Operations Research 5414, teaching the simplex method and how to approach optimization problems with a solver. I also develop coding examples in Julia and Python to connect the mathematical model with its implementation.</p>
+    <section class="mt-10 border-t border-border pt-8" aria-labelledby="graphical-example-heading">
+      <div class="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
+        <div>
+          <p class="font-sans text-sm text-brown">A graphical example</p>
+          <h2 id="graphical-example-heading" class="mt-2 font-heading text-3xl text-navy">A two-product mix in Desmos</h2>
+        </div>
+        <div class="space-y-4">
+          <p>Follow a two-product mix example from its feasible-region graph to the simplex tableau. The worked lesson connects corner points, pivots, binding constraints, and multiple optimal solutions, with Julia and Python companion examples.</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="/teaching/graphical-simplex/" class="inline-flex min-h-11 items-center border border-gold bg-paper px-4 py-2 font-sans text-sm text-navy">Explore the worked lesson</a>
+            <a href="https://www.desmos.com/calculator/xfza8n4xbx" class="inline-flex min-h-11 items-center px-2 py-2 font-sans text-sm text-navy underline">Original Desmos graph</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="mt-12" aria-labelledby="lecture-topics-heading">
+      <h2 id="lecture-topics-heading" class="font-heading text-3xl text-navy">Guest lectures and coding examples</h2>
+      <div class="mt-6 grid gap-gridGap lg:grid-cols-3">
+        <article class="border-t border-border pt-5">
+          <h3 class="font-heading text-2xl text-navy">The simplex method</h3>
+          <p class="mt-3">Working through the simplex method and connecting the steps of the algorithm to the linear program being solved.</p>
+        </article>
+        <article class="border-t border-border pt-5">
+          <h3 class="font-heading text-2xl text-navy">Approaching a problem with a solver</h3>
+          <p class="mt-3">Identifying the decisions, objective, and constraints, then translating the problem into a model that a solver can work with.</p>
+        </article>
+        <article class="border-t border-border pt-5">
+          <h3 class="font-heading text-2xl text-navy">Julia and Python</h3>
+          <p class="mt-3">Coding examples using Julia with JuMP and HiGHS, and Python with PuLP, to show how an optimization model becomes working code.</p>
+        </article>
+      </div>
+    </section>
+    <section class="mt-12 max-w-3xl" aria-labelledby="teaching-approach-heading">
+      <h2 id="teaching-approach-heading" class="font-heading text-3xl text-navy">Keeping the model visible</h2>
+      <p class="mt-4">Start with the decision, then write the model. The code should make it easy to see what the variables represent, where the constraints come from, and what the solver’s answer means.</p>
+      <p class="mt-4">The <a href="/projects/" class="underline">project examples</a> offer other ways to explore these connections through small models, interactive tools, and readable code.</p>
+    </section>
+  </section>
+</BaseLayout>

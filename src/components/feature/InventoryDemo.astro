@@ -1,0 +1,66 @@
+---
+import '../../styles/demos.css';
+import PythonExample from './PythonExample.astro';
+import python from '../../examples/inventory_demo.py?raw';
+import pythonHref from '../../examples/inventory_demo.py?url';
+---
+<div class="demo" id="inventory-demo">
+  <section class="demo-columns" aria-labelledby="inventory-origin-heading">
+    <div>
+      <h2 id="inventory-origin-heading">The original fridge project</h2>
+      <p>In <em>Reducing Spoilage in the Refrigerator</em> (2022), I tracked spoiled items by month, fridge section, food type, and turnover. I used Excel and JMP to inspect patterns, then looked at FIFO placement and purchasing based on intended use.</p>
+      <p>It was a small personal process-improvement project, and an early opportunity to use these ideas to help the people I lived with. It connected an everyday problem with data, a policy change, and a decision about what to do next.</p>
+      <a class="demo-button" href="/project-materials/inventory/fridge-spoilage-paper.pdf">Read the original 2022 paper</a>
+    </div>
+    <figure class="inventory-paper-preview">
+      <a href="/project-materials/inventory/fridge-spoilage-paper.pdf"><img src="/project-materials/inventory/original-fridge-layout.png" width="680" height="880" loading="lazy" alt="Page 3 of the original 2022 paper, showing the refrigerator’s shelves, main area, and drawers." /></a>
+      <figcaption class="demo-small">The refrigerator layout from the original paper, page 3.</figcaption>
+    </figure>
+  </section>
+  <section class="demo-panel demo-section" aria-labelledby="inventory-experiment-heading">
+    <h2 id="inventory-experiment-heading">Buy enough. Use it before it spoils.</h2>
+    <p>This small example follows one perishable item over seven days. Change shelf life and the cost assigned to spoilage, then compare an optimized order schedule with buying one four-unit pack each day when it fits.</p>
+    <p class="demo-note">Illustrative demand and costs. This new teaching prototype is separate from the model in my early fridge-spoilage paper.</p>
+    <div class="demo-controls">
+      <label for="inventory-life">Shelf life: <output id="inventory-life-value">3 days</output><input id="inventory-life" type="range" min="2" max="5" value="3" /></label>
+      <label for="inventory-waste">Spoilage cost per expired unit: <output id="inventory-waste-value">$1.00</output><input id="inventory-waste" type="range" min="0" max="5" step=".25" value="1" /></label>
+      <label for="inventory-demand">Demand scenario<select id="inventory-demand"><option value="1">Original sample demand</option><option value="2">Double the sample demand</option></select></label>
+    </div>
+    <div id="inventory-comparison" aria-live="polite" aria-atomic="true"></div>
+  </section>
+  <section class="demo-section" aria-labelledby="inventory-schedule-heading">
+    <h2 id="inventory-schedule-heading">The optimized week, day by day</h2>
+    <div class="demo-table-wrap" tabindex="0" aria-label="Seven-day inventory schedule"><table><caption>Orders arrive before that day’s demand. Oldest units are used first.</caption><thead><tr><th>Day</th><th>Demand</th><th>Packs ordered</th><th>Expired</th><th>Unmet</th><th>End stock</th></tr></thead><tbody id="inventory-schedule"></tbody></table></div>
+    <p class="demo-small">“End stock” contains usable units after that day’s expiry. Unmet demand is lost, not backlogged. Unexpired stock at the end of day 7 is reported as remaining stock, not spoilage.</p>
+  </section>
+  <section class="demo-section">
+    <h2>Age belongs in the state</h2>
+    <p>Four units expiring tonight are different from four fresh units. The state tracks how many units remain in each age group. Each day, the model chooses an integer number of packs, fills demand in FIFO order, discards expired units, and advances the remaining stock by one day.</p>
+    <p>The planner minimizes purchase cost, ordering fees, holding cost, spoilage cost, and unmet-demand cost. It uses dynamic programming with memoization to avoid solving the same day-and-inventory state repeatedly.</p>
+    <div class="demo-table-wrap" tabindex="0" aria-label="Inventory model assumptions"><table><caption>Fixed inputs in this example</caption><tbody><tr><th scope="row">Purchase / pack size</th><td>$1 per unit / 4 units per pack</td></tr><tr><th scope="row">Ordering fee</th><td>$1.50 on each day with an order</td></tr><tr><th scope="row">Holding cost</th><td>$0.15 per usable unit remaining each night</td></tr><tr><th scope="row">Unmet demand</th><td>$6 per unit</td></tr><tr><th scope="row">Storage / daily ordering</th><td>12 units / up to 3 packs</td></tr><tr><th scope="row">Initial and terminal stock</th><td>Start empty; no terminal salvage value or disposal charge</td></tr></tbody></table></div>
+    <p>Both policies face the same costs, capacity, and demand. This is a deterministic, known-demand comparison. Demand uncertainty, lead times, multiple products, and substitution would require a richer model.</p>
+    <p>These questions also motivate <a href="/projects/gogrocery/">GoGrocery</a>: what to buy, how much to buy, and whether it will be used before it expires.</p>
+  </section>
+  <PythonExample code={python} href={pythonHref} filename="inventory_demo.py" command="python3 inventory_demo.py" />
+</div>
+<script>
+  import { inventoryPlan, type InventoryRow } from '../../lib/projectDemos';
+  const get = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
+  const life=get<HTMLInputElement>('inventory-life'), waste=get<HTMLInputElement>('inventory-waste'), demand=get<HTMLSelectElement>('inventory-demand');
+  const money=(cents:number)=>`$${(cents/100).toFixed(2)}`;
+  function updateInventory() {
+    const shelfLife=Number(life.value), wasteCost=Math.round(Number(waste.value)*100), needs=[2,1,3,2,4,1,2].map(v=>v*Number(demand.value));
+    get('inventory-life-value').textContent=`${shelfLife} days`;get('inventory-waste-value').textContent=money(wasteCost);
+    const plan=inventoryPlan(shelfLife,wasteCost,needs);
+    const sum=(rows:InventoryRow[],key:'cost'|'expired'|'missing')=>rows.reduce((total,row)=>total+row[key],0);
+    const card=(title:string,rows:InventoryRow[])=>`<div><h3>${title}</h3><dl class="demo-metrics"><div><dt>Total modeled cost</dt><dd>${money(sum(rows,'cost'))}</dd></div><div><dt>Expired units</dt><dd>${sum(rows,'expired')}</dd></div><div><dt>Unmet units</dt><dd>${sum(rows,'missing')}</dd></div><div><dt>Stock after day 7</dt><dd>${rows[6].remaining}</dd></div></dl></div>`;
+    get('inventory-comparison').innerHTML=`<div class="demo-columns">${card('Optimized schedule',plan.optimized)}${card('One pack per day',plan.dailyPack)}</div><p class="demo-small">Cost difference for this sample week: ${money(sum(plan.dailyPack,'cost')-sum(plan.optimized,'cost'))}. Shelf life includes the arrival day; new units expire after demand on their final usable day.</p>`;
+    get('inventory-schedule').innerHTML=plan.optimized.map(row=>`<tr><th scope="row">${row.day}</th><td>${row.demand}</td><td>${row.packs}</td><td>${row.expired}</td><td>${row.missing}</td><td>${row.remaining}</td></tr>`).join('');
+  }
+  [life,waste].forEach(input=>input.addEventListener('input',updateInventory));demand.addEventListener('change',updateInventory);updateInventory();
+</script>
+<style>
+  .inventory-paper-preview { margin: 0; max-width: 20rem; justify-self: center; }
+  .inventory-paper-preview img { border: 1px solid #D7D0C8; }
+  figcaption { margin-top: .75rem; }
+</style>

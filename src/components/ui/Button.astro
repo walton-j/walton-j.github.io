@@ -1,4 +1,45 @@
 ---
-const {href,variant='primary',download=false}=Astro.props; const classes=variant==='primary'?'bg-brown text-cream border-brown hover:bg-navy hover:text-cream':'border border-navy text-navy hover:bg-paper';
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary';
+  download?: boolean;
+}
+const { href, variant = 'primary', download = false } = Astro.props;
 ---
-<a href={href} download={download||undefined} class={`inline-flex h-12 items-center justify-center border px-6 font-sans text-xs font-semibold uppercase tracking-[.12em] no-underline transition ${classes}`}><slot/></a>
+<a href={href} download={download || undefined} class:list={['site-button', `site-button--${variant}`]}><slot /></a>
+<style>
+  .site-button {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    padding: .75rem 1.5rem;
+    border: 1px solid;
+    font-family: Inter, sans-serif;
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+  .site-button--primary, .site-button--primary:visited {
+    background-color: #E8DDCC;
+    border-color: #5C4832;
+    color: #203764;
+  }
+  .site-button--primary:hover, .site-button--primary:focus-visible {
+    background-color: #DCC9AB;
+    border-color: #203764;
+    color: #203764;
+  }
+  .site-button--secondary, .site-button--secondary:visited {
+    background-color: #FAF6EF;
+    border-color: #203764;
+    color: #203764;
+  }
+  .site-button--secondary:hover, .site-button--secondary:focus-visible {
+    background-color: #F4EFE7;
+    color: #5C4832;
+  }
+</style>

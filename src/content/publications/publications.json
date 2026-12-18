@@ -1,5 +1,138 @@
 [
-{"id":"rl-dynamic-service-control","title":"Empirical Evaluation of Policy-Gradient Reinforcement Learning for Dynamic Service Control in an M/M/1 Queue","authors":["Joseph A. Walton","Gabriel Nicolosi"],"venue":"IISE Annual Conference & Expo","year":2026,"type":"Conference Paper","status":"Presented","abstract":"This work evaluates policy-gradient reinforcement learning methods for service-rate control in a stochastic queueing system, with attention to policy structure, training stability, and simulation-based validation.","links":{},"featured":true},
-{"id":"machine-interference-repair-control","title":"State-Action Space Growth in Discrete Machine-Interference Repair Control with Speed-Dependent Failures","authors":["Joseph A. Walton","Gabriel Nicolosi"],"venue":"Working Paper","year":2026,"type":"Working Paper","status":"In preparation","abstract":"A study of state and action growth, exact dynamic programming boundaries, and scalable solution approaches for controlled finite-source machine repair systems.","links":{},"featured":true},
-{"id":"rl-queue-poster","title":"Simulation-Based Evaluation of Reinforcement Learning Policies for Dynamic Queue Control","authors":["Joseph A. Walton","Gabriel Nicolosi"],"venue":"Research Poster","year":2025,"type":"Poster","status":"Presented","abstract":"A visual summary of reinforcement learning experiments for adaptive queueing control under uncertain arrivals and operating costs.","links":{},"featured":false}
+  {
+    "id": "rl-dynamic-service-control",
+    "title": "Empirical Evaluation of Policy-Based Reinforcement Learning for Dynamic Service Control in an M/M/1 Queue",
+    "authors": [
+      "Joseph Walton",
+      "Gabriel Nicolosi"
+    ],
+    "venue": "IISE Annual Conference and Expo 2026",
+    "year": 2026,
+    "type": "Conference Paper",
+    "status": "Published",
+    "abstract": "This study compares REINFORCE, actor–critic (A2C), and PPO for controlling service rates in a simulated M/M/1 queue. Service-start decisions are modeled as a semi-Markov decision process balancing congestion and service-related operating costs. Experiments compare queue length alone with an augmented state containing one-step queue history, using convergence speed, sampling efficiency, final policy quality, and queue-length pseudo-regret as evaluation measures.",
+    "links": {
+      "bibtex": "/citations/2026-iise-15941.bib",
+      "paper": "https://iise.secure-platform.com/annual2026/solicitations/102014/sessiongallery/schedule/items/95404/application/15941"
+    },
+    "featured": true,
+    "pages": "366–371",
+    "project": "rl-queue-controller"
+  },
+  {
+    "id": "machine-interference-repair-control",
+    "title": "Structure-Informed Policy Transfer Across Scaled Machine Interference Systems with Speed-Dependent Failures",
+    "authors": [
+      "J. Walton",
+      "O. Abbaas",
+      "G. Nicolosi"
+    ],
+    "venue": "Working manuscript",
+    "type": "Working Manuscript",
+    "status": "In preparation",
+    "links": {},
+    "featured": true,
+    "project": "machine-repair-simulator"
+  },
+  {
+    "id": "differential-deep-q-learning",
+    "title": "Differential Deep Q-Learning for Machine Interference Systems with Speed-Dependent Failures",
+    "authors": [
+      "J. Walton",
+      "C. Dagli",
+      "G. Nicolosi"
+    ],
+    "venue": "Working manuscript",
+    "type": "Working Manuscript",
+    "status": "In preparation",
+    "links": {},
+    "featured": false
+  },
+  {
+    "id": "course-timetabling",
+    "title": "A Metaheuristic Approach for University Course Timetabling with Selective Integer Programming",
+    "authors": [
+      "L. Das",
+      "J. Walton",
+      "G. Nicolosi"
+    ],
+    "venue": "Working manuscript",
+    "type": "Working Manuscript",
+    "status": "In preparation",
+    "links": {},
+    "featured": false
+  },
+  {
+    "id": "kummer-day-policy-transfer",
+    "title": "Cross-Scale Policy Transfer in Finite-Source Repair-Control",
+    "authors": [
+      "J. Walton",
+      "G. Nicolosi"
+    ],
+    "venue": "Kummer Day, Missouri University of Science and Technology",
+    "location": "Rolla, MO",
+    "year": 2026,
+    "month": 10,
+    "type": "Talk",
+    "status": "Presented",
+    "links": {},
+    "featured": false,
+    "project": "machine-repair-simulator"
+  },
+  {
+    "id": "iise-service-control-talk",
+    "title": "Empirical Evaluation of Policy-Based Reinforcement Learning for Dynamic Service Control in an M/M/1 Queue",
+    "authors": [
+      "J. Walton",
+      "G. Nicolosi"
+    ],
+    "venue": "IISE Annual Conference and Expo",
+    "location": "Arlington, TX",
+    "year": 2026,
+    "month": 5,
+    "type": "Talk",
+    "status": "Presented",
+    "links": {
+      "slides": "/project-materials/rl-queue-control/iise-2026-slides.pdf"
+    },
+    "featured": false,
+    "project": "rl-queue-controller"
+  },
+  {
+    "id": "informs-policy-transfer-poster",
+    "title": "Cross-Scale Policy Transfer in Machine Interference Repair Control",
+    "authors": [
+      "J. Walton",
+      "O. Abbaas",
+      "G. Nicolosi"
+    ],
+    "venue": "INFORMS Annual Meeting",
+    "location": "San Francisco, CA",
+    "year": 2026,
+    "month": 11,
+    "type": "Poster",
+    "status": "Presented",
+    "links": {},
+    "featured": false,
+    "project": "machine-repair-simulator"
+  },
+  {
+    "id": "rl-queue-poster",
+    "title": "Empirical Evaluation of Policy-Based Reinforcement Learning for Dynamic Service Control in an M/M/1 Queue",
+    "authors": [
+      "J. Walton",
+      "G. Nicolosi"
+    ],
+    "venue": "Miners Solving for Tomorrow Conference",
+    "location": "Rolla, MO",
+    "year": 2026,
+    "month": 4,
+    "type": "Poster",
+    "status": "Presented",
+    "links": {
+      "poster": "/project-materials/rl-queue-control/research-poster.pdf"
+    },
+    "featured": false,
+    "project": "rl-queue-controller"
+  }
 ]

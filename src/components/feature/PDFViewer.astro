@@ -1,4 +1,17 @@
 ---
-const {src,downloadHref=src}=Astro.props;
+interface Props { src: string; downloadHref?: string; title?: string; }
+const { src, downloadHref = src, title = 'Document' } = Astro.props;
 ---
-<div><object data={src} type="application/pdf" class="h-[720px] w-full border border-border bg-paper"><p class="p-6">Your browser cannot display the PDF. <a href={downloadHref}>Download the CV here.</a></p></object><div class="mt-6 flex flex-wrap gap-4"><a href={downloadHref} download class="inline-flex h-12 items-center border border-brown bg-brown px-6 font-sans text-xs font-semibold uppercase tracking-wider text-cream no-underline">Download PDF</a><a href={src} target="_blank" rel="noreferrer" class="inline-flex h-12 items-center border border-navy px-6 font-sans text-xs font-semibold uppercase tracking-wider no-underline">View full screen</a></div></div>
+<div class="document-viewer">
+  <object data={src} type="application/pdf" aria-label={title} class="document-viewer__document">
+    <p>This browser can’t display the PDF here. <a href={src}>Open {title.toLowerCase()}</a>.</p>
+  </object>
+  <div class="document-viewer__links"><a href={downloadHref} download>Download PDF</a><a href={src} target="_blank" rel="noopener noreferrer">Open PDF in a new tab</a></div>
+</div>
+<style>
+  .document-viewer__document { display: block; width: 100%; height: min(720px, 75vh); min-height: 20rem; border: 1px solid #D7D0C8; background: #F4EFE7; }
+  .document-viewer__links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  .document-viewer__links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .6rem 1rem; border: 1px solid #5C4832; background: #F4EFE7; color: #203764; font: .875rem/1.4 Inter, sans-serif; }
+  .document-viewer__links a:visited { color: #203764; }
+  .document-viewer__links a:hover { background: #E8DDCC; }
+</style>

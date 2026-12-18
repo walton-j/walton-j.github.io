@@ -1,0 +1,16 @@
+---
+interface Props { code: string; href: string; filename: string; command: string; note?: string; }
+const { code, href, filename, command, note = 'Uses only the Python standard library.' } = Astro.props;
+---
+<section class="python-example" aria-label="Readable Python example">
+  <h2>Try the Python version</h2>
+  <p>{note} Download the example and run <code>{command}</code>.</p>
+  <a class="demo-button" href={href} download={filename}>Download {filename}</a>
+  <details class="mt-5"><summary>Read the Python code</summary><pre tabindex="0" aria-label="Python source code"><code>{code}</code></pre></details>
+</section>
+<style>
+  .python-example { margin-top: 3rem; border-top: 1px solid #D7D0C8; padding-top: .5rem; }
+  summary { color: #203764; cursor: pointer; font: .9375rem/1.5 Inter, sans-serif; }
+  pre { max-width: 100%; overflow: auto; padding: 1.25rem; margin-top: 1rem; background: #F4EFE7; border: 1px solid #D7D0C8; color: #203764; font: .8125rem/1.7 ui-monospace, monospace; tab-size: 4; }
+  pre code { white-space: pre; }
+</style>

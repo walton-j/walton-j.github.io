@@ -1,0 +1,15 @@
+---
+import { getMaterials, type MaterialLinks } from '../../lib/materials';
+interface Props { links: MaterialLinks; currentPath?: string; }
+const { links, currentPath } = Astro.props;
+const materials = getMaterials(links, currentPath);
+---
+{materials.length > 0 && <ul class="material-links" aria-label="Project and publication materials">
+  {materials.map(material => <li><a href={material.href} download={material.download || undefined}>{material.label}</a></li>)}
+</ul>}
+<style>
+  .material-links { display: flex; flex-wrap: wrap; gap: .75rem; padding: 0; margin: 0; list-style: none; }
+  .material-links a { display: inline-flex; align-items: center; min-height: 2.75rem; border: 1px solid #A48A63; padding: .55rem .9rem; background: #F4EFE7; color: #203764; font: .875rem/1.4 Inter, sans-serif; text-decoration: none; }
+  .material-links a:visited { color: #203764; }
+  .material-links a:hover { color: #203764; background: #E8DDCC; border-color: #5C4832; text-decoration: underline; text-underline-offset: 3px; }
+</style>

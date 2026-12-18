@@ -1,5 +1,37 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro'; import Hero from '../components/feature/Hero.astro'; import ResearchFocusCard from '../components/cards/ResearchFocusCard.astro'; import SectionHeader from '../components/ui/SectionHeader.astro'; import {getCollection} from 'astro:content';
-const writing=(await getCollection('writing',({data})=>!data.draft)).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf()).slice(0,3);
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/feature/Hero.astro';
 ---
-<BaseLayout title="Joseph A. Walton" description="Academic portfolio of Joseph A. Walton: Operations Research, reinforcement learning, queueing, simulation, and decision systems."><Hero/><div class="ornament mx-auto flex max-w-site items-center gap-5 px-pageX py-4"><span class="text-2xl text-gold" aria-hidden="true">❧</span></div><section class="mx-auto max-w-site px-pageX py-sectionY"><SectionHeader eyebrow="Overview" title="Research, applied work, and current thinking"/><div class="grid gap-gridGap lg:grid-cols-3"><ResearchFocusCard icon="⌁" title="Research Focus" body="Sequential decision making, reinforcement learning, simulation, and stochastic optimization." href="/research"/><ResearchFocusCard icon="§" title="Selected Work" body="Policy-gradient reinforcement learning for dynamic service control in an M/M/1 queue." href="/publications"/><ResearchFocusCard icon="⚙" title="Recent Project" body="A scalable machine-interference repair-control testbed with speed-dependent failures." href="/projects/machine-repair-simulator"/></div></section><section class="bg-paper"><div class="mx-auto max-w-site px-pageX py-8"><div class="grid gap-5 md:grid-cols-[180px_1fr]"><h2 class="font-sans text-xs font-semibold uppercase tracking-[.14em] text-navy">Recent Writing</h2><div class="grid gap-4 md:grid-cols-3">{writing.map(x=><a href={`/writing/${x.id}/`} class="text-sm no-underline"><span class="block font-heading text-lg font-semibold text-navy">{x.data.title}</span><span class="font-sans text-[10px] uppercase text-muted">{x.data.date.toLocaleDateString()}</span></a>)}</div></div></div></section></BaseLayout>
+<BaseLayout title="Joseph A. Walton" description="Joseph A. Walton, a Ph.D. student at Missouri S&T working in operations research, reinforcement learning, and simulation.">
+  <Hero />
+  <div class="ornament mx-auto flex max-w-site items-center gap-5 px-pageX py-4"><span class="text-2xl text-gold" aria-hidden="true">❧</span></div>
+  <section class="mx-auto max-w-site px-pageX pt-4 pb-sectionY" aria-labelledby="about-heading">
+    <div class="grid gap-8 lg:grid-cols-[1fr_1.5fr]">
+      <div>
+        <p class="font-sans text-xs uppercase tracking-[.14em] text-brown">A little about me</p>
+        <h2 id="about-heading" class="mt-2 font-heading text-4xl font-medium text-navy">From improving processes to studying decisions</h2>
+      </div>
+      <div class="space-y-5">
+        <p>I’m a Ph.D. student in Engineering Management at Missouri University of Science and Technology, working with Dr. Gabriel Nicolosi.</p>
+        <p>Before my doctoral work, I worked in process improvement. That experience still shapes the questions I ask: how does a system behave, where does variability matter, and what could we do better?</p>
+        <p>That interest goes back to middle school, when I carried a binder on the bus home and built spreadsheets to <a href="/projects/guild-resource-planning/">plan my World of Warcraft guild’s resources</a>.</p>
+        <p>My research brings together operations research, reinforcement learning, stochastic optimization, and simulation, especially for queueing, service systems, and machine reliability.</p>
+      </div>
+    </div>
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      <a href="/projects/" class="border-t border-border pt-5 no-underline"><h3 class="font-heading text-3xl text-navy">Projects</h3><p class="mt-3 text-base text-muted">Explore the models, interactive tools, and simulations I’m working on.</p></a>
+      <a href="/publications/" class="border-t border-border pt-5 no-underline"><h3 class="font-heading text-3xl text-navy">Publications</h3><p class="mt-3 text-base text-muted">Read the papers and presentations behind the research.</p></a>
+      <a href="/writing/" class="border-t border-border pt-5 no-underline"><h3 class="font-heading text-3xl text-navy">Writing</h3><p class="mt-3 text-base text-muted">Notes on research, methods, and what I’m learning along the way.</p></a>
+    </div>
+    <section class="mt-12 grid gap-8 border-t border-border pt-8 lg:grid-cols-[1fr_1.5fr]" aria-labelledby="teaching-heading">
+      <div>
+        <h2 id="teaching-heading" class="font-heading text-4xl font-medium text-navy">Teaching</h2>
+      </div>
+      <div class="space-y-5">
+        <p>Over two years, I’ve served as a guest lecturer for Operations Research 5414, teaching the simplex method and how to approach optimization problems with a solver.</p>
+        <p>I develop coding examples in Julia and Python: Julia with JuMP and HiGHS, and Python with PuLP.</p>
+        <a href="/teaching/" class="inline-block font-sans text-sm underline">More about my teaching</a>
+      </div>
+    </section>
+  </section>
+</BaseLayout>

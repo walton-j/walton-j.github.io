@@ -1,10 +1,15 @@
 ---
 title: "GoGrocery"
-subtitle: "Optimization-supported weekly grocery planning"
-description: "A concept for balancing nutrition, preferences, prices, and household constraints in a weekly grocery plan."
-status: "concept"
+subtitle: "From a grocery listing to a better shopping decision"
+description: "An interactive grocery-planning prototype: extract sample product data, compare price variability, and choose whole packages with a small integer model."
+context: "A GoGrocery prototype with illustrative prices and a readable Python example."
+status: "prototype"
 featured: false
-methods: ["Mixed-Integer Optimization", "Data Collection", "Decision Support"]
-links: {}
+image: "/project-previews/gogrocery.svg"
+methods: ["Integer Programming", "HTML Parsing", "Price Analysis", "Decision Support"]
+links:
+  demo: "/projects/gogrocery/"
 ---
-GoGrocery is a planned decision-support prototype that treats grocery planning as a constrained optimization problem rather than a static shopping list.
+What if a grocery list could account for package sizes, a budget, and changing prices? GoGrocery starts with that question and connects collecting product information to making a shopping decision.
+
+The Walmart idea provides a concrete setting for the data-collection step. This prototype uses a small, invented HTML listing to make the full workflow inspectable: extract the data, track comparable prices, and decide which packages to buy.

@@ -1,1 +1,59 @@
-<section class="grid gap-6 border border-border p-cardPad lg:grid-cols-2"><form id="queue-form" class="space-y-4"><div><label for="system" class="block font-sans text-xs uppercase tracking-wider">System type</label><select id="system" class="mt-1 w-full border border-border bg-cream p-3"><option value="mm1">M/M/1</option><option value="mmc">M/M/c</option></select></div><div><label for="lambda" class="block font-sans text-xs uppercase tracking-wider">Arrival rate (λ)</label><input id="lambda" type="number" min="0" step="any" value="10" required class="mt-1 w-full border border-border bg-cream p-3"/></div><div><label for="mu" class="block font-sans text-xs uppercase tracking-wider">Service rate per server (μ)</label><input id="mu" type="number" min="0" step="any" value="15" required class="mt-1 w-full border border-border bg-cream p-3"/></div><div id="servers-wrap" hidden><label for="servers" class="block font-sans text-xs uppercase tracking-wider">Servers (c)</label><input id="servers" type="number" min="1" step="1" value="3" class="mt-1 w-full border border-border bg-cream p-3"/></div><button class="h-12 bg-navy px-8 font-sans text-xs font-semibold uppercase tracking-wider text-cream">Calculate</button></form><div aria-live="polite"><h2 class="font-heading text-3xl text-navy">Results</h2><dl id="results" class="mt-5 grid grid-cols-2 gap-4"></dl><p id="warning" class="mt-5 text-sm text-brown"></p></div></section><script is:inline>const f=document.querySelector('#queue-form'),sys=document.querySelector('#system'),sw=document.querySelector('#servers-wrap'),out=document.querySelector('#results'),warn=document.querySelector('#warning');sys?.addEventListener('change',()=>sw.hidden=sys.value!=='mmc');const fact=n=>{let x=1;for(let i=2;i<=n;i++)x*=i;return x};f?.addEventListener('submit',e=>{e.preventDefault();const l=Number(document.querySelector('#lambda').value),m=Number(document.querySelector('#mu').value),c=sys.value==='mmc'?Number(document.querySelector('#servers').value):1,r=l/(c*m);if(!l||!m||!c||r>=1){out.innerHTML='';warn.textContent=r>=1?'The system is unstable: arrival demand meets or exceeds total service capacity.':'Enter positive values.';return}let Lq;if(c===1)Lq=r*r/(1-r);else{let sum=0;const a=l/m;for(let n=0;n<c;n++)sum+=a**n/fact(n);const p0=1/(sum+a**c/(fact(c)*(1-r)));const pw=a**c/(fact(c)*(1-r))*p0;Lq=pw*r/(1-r)}const Wq=Lq/l,W=Wq+1/m,L=l*W;const vals=[['Utilization ρ',r],['L (system)',L],['Lq (queue)',Lq],['W (system)',W],['Wq (queue)',Wq]];out.innerHTML=vals.map(([k,v])=>`<div class="border-b border-border pb-2"><dt class="font-sans text-xs text-muted">${k}</dt><dd class="font-heading text-2xl text-navy">${v.toFixed(4)}</dd></div>`).join('');warn.textContent='Planning estimate under Markovian steady-state assumptions; not an operational guarantee.'});f?.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));</script>
+---
+import '../../styles/demos.css';
+import PythonExample from './PythonExample.astro';
+import python from '../../examples/queue_demo.py?raw';
+import pythonHref from '../../examples/queue_demo.py?url';
+---
+<div class="demo" id="queue-demo">
+  <section class="demo-panel" aria-labelledby="queue-experiment-heading">
+    <h2 id="queue-experiment-heading">Give the queue some breathing room</h2>
+    <p>Move the sliders to change demand and capacity. Rates are customers per hour; service rate is for each server. M/M/c has one shared FIFO queue feeding identical servers.</p>
+    <div class="demo-controls">
+      <label for="queue-model">Model<select id="queue-model"><option value="mm1">M/M/1 · one server</option><option value="mmc">M/M/c · several servers</option></select></label>
+      <label for="queue-arrival">Arrivals per hour: <output id="queue-arrival-value">10</output><input id="queue-arrival" type="range" min="0" max="60" step="1" value="10" /></label>
+      <label for="queue-service">Service per server per hour: <output id="queue-service-value">12</output><input id="queue-service" type="range" min="1" max="30" step="1" value="12" /></label>
+      <label for="queue-servers">Servers: <output id="queue-servers-value">1</output><input id="queue-servers" type="range" min="1" max="6" step="1" value="1" disabled /></label>
+    </div>
+    <div id="queue-results" aria-live="polite" aria-atomic="true"></div>
+  </section>
+  <section class="demo-section" aria-labelledby="queue-curve-heading">
+    <h2 id="queue-curve-heading">Waiting grows faster near capacity</h2>
+    <p>The curve holds service speed and server count fixed, then increases the arrival rate. The dot marks your choice when it falls within the plotted range.</p>
+    <svg class="demo-chart" viewBox="0 0 720 300" role="img" aria-labelledby="queue-chart-title queue-chart-desc"><title id="queue-chart-title">Mean queue waiting time as arrivals increase</title><desc id="queue-chart-desc">Exact steady-state mean waits from zero to 95 percent of total service capacity. The curve rises sharply near capacity.</desc><g id="queue-chart-content"></g></svg>
+    <p class="demo-small" id="queue-curve-summary"></p>
+  </section>
+  <section class="demo-section">
+    <h2>What the two M’s mean</h2>
+    <p>Arrivals follow a Poisson process and service times are exponential. The last number is the number of servers. The model assumes an unlimited waiting room, no abandonment, and a constant arrival rate.</p>
+    <p>Utilization is arrival rate divided by total service capacity. A finite steady-state mean requires arrival rate to be strictly below capacity. The M/M/c calculation uses Erlang C; M/M/1 is its one-server case. <a href="https://www.andrew.cmu.edu/course/18-847F/lectures/queueing_intro_2019.pdf">Queueing lecture notes from Carnegie Mellon</a> provide background on the models.</p>
+    <p>The Python example also simulates customers in arrival order. Each customer starts when the earliest available server is free; a heap keeps track of those availability times. It starts empty and discards the first 5,000 customers as warm-up. Simulation estimates will vary and need not equal the exact averages.</p>
+  </section>
+  <PythonExample code={python} href={pythonHref} filename="queue_demo.py" command="python3 queue_demo.py" />
+</div>
+<script>
+  import { queueMetrics } from '../../lib/projectDemos';
+  const get = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
+  const model = get<HTMLSelectElement>('queue-model'), arrival = get<HTMLInputElement>('queue-arrival'), service = get<HTMLInputElement>('queue-service'), servers = get<HTMLInputElement>('queue-servers');
+  function updateQueue() {
+    servers.disabled = model.value === 'mm1';
+    const l = Number(arrival.value), m = Number(service.value), c = model.value === 'mm1' ? 1 : Number(servers.value), capacity = c*m;
+    get('queue-arrival-value').textContent = String(l); get('queue-service-value').textContent = String(m); get('queue-servers-value').textContent = String(c);
+    const result = queueMetrics(l,m,c);
+    if (!result) {
+      get('queue-results').innerHTML = `<p class="demo-note">${l} arrivals/hour meets or exceeds ${capacity} customers/hour of capacity. There is no finite steady-state mean waiting time for this model.</p>`;
+    } else {
+      const metrics = [['Utilization',`${(100*result.utilization).toFixed(1)}%`],['Mean wait in queue',`${(60*result.waitHours).toFixed(2)} min`],['Mean time in system',`${(60*result.systemHours).toFixed(2)} min`],['Mean queue length',result.queueLength.toFixed(2)],['Chance of waiting',`${(100*result.waitProbability).toFixed(1)}%`],['Mean number in system',result.systemLength.toFixed(2)]];
+      get('queue-results').innerHTML = `<dl class="demo-metrics">${metrics.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="demo-small">${capacity} customers/hour total capacity. These are exact averages under the stated steady-state assumptions.</p>`;
+    }
+    const rates = Array.from({length:96},(_,i)=>capacity*i/100), waits = rates.map(rate=>60*queueMetrics(rate,m,c)!.waitHours), ymax = Math.max(1,waits[95]);
+    const x=(rate:number)=>65+rate/(capacity*.95)*610, y=(wait:number)=>240-wait/ymax*205;
+    const axes=[0,.5,1].map(f=>`<line x1="65" y1="${y(ymax*f)}" x2="675" y2="${y(ymax*f)}" stroke="#D7D0C8"/><text x="8" y="${y(ymax*f)+4}">${(ymax*f).toFixed(1)}</text>`).join('');
+    const labels=[0,.25,.5,.75,.95].map(f=>`<text x="${x(capacity*f)}" y="265" text-anchor="middle">${(capacity*f).toFixed(1)}</text>`).join('');
+    const dot=result && l<=capacity*.95 ? `<circle cx="${x(l)}" cy="${y(60*result.waitHours)}" r="6" fill="#5C4832"/>` : '';
+    get('queue-chart-content').innerHTML = `${axes}<text x="65" y="18">Mean wait (minutes)</text><polyline points="${rates.map((rate,i)=>`${x(rate)},${y(waits[i])}`).join(' ')}" fill="none" stroke="#203764" stroke-width="3"/>${dot}${labels}<text x="370" y="295" text-anchor="middle">Arrivals per hour</text>`;
+    get('queue-curve-summary').textContent = `M/M/${c}, service rate ${m} per server per hour. At 50% utilization, mean wait is ${(60*queueMetrics(capacity*.5,m,c)!.waitHours).toFixed(2)} minutes; at 95%, it is ${waits[95].toFixed(2)} minutes. Capacity is ${capacity} per hour.${l>capacity*.95?' Your selected arrival rate is beyond the plotted 0–95% range.':''}`;
+  }
+  [arrival,service,servers].forEach(input=>input.addEventListener('input',updateQueue));
+  model.addEventListener('change',()=>{if(model.value==='mmc' && Number(servers.value)===1)servers.value='3';updateQueue();});
+  updateQueue();
+</script>

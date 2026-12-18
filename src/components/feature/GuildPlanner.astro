@@ -1,0 +1,127 @@
+---
+import '../../styles/demos.css';
+import { guildMaterials, guildRecipes } from '../../lib/guildPlanner';
+import PythonExample from './PythonExample.astro';
+import python from '../../examples/guild/guild_planner.py?raw';
+---
+<div class="demo guild-planner" id="guild-planner">
+  <h2>Two problems before raid night</h2>
+  <p><strong>We need to know what the team needs + how long it will take to gather the materials.</strong></p>
+  <p>First, work out which materials to gather and how much time to set aside. Then turn the shared stock into the potions the team needs.</p>
+  <p class="demo-note">An interactive reconstruction with sample numbers. Stock, player counts, and gathering rates are editable assumptions, rather than records of my original guild bank.</p>
+  <div class="demo-flow" aria-label="Raid preparation workflow">
+    <div><strong>Set the requirement</strong><span class="demo-small">Players × attempts × doses, plus a factor of safety.</span></div>
+    <div><strong>Gather the shortfall</strong><span class="demo-small">Subtract stock and prioritize longer farming jobs.</span></div>
+    <div><strong>Craft the potions</strong><span class="demo-small">Allocate shared materials without double-counting them.</span></div>
+  </div>
+  <section class="demo-panel demo-section" aria-labelledby="guild-demand-heading">
+    <h3 id="guild-demand-heading">How much does the team need?</h3>
+    <div class="demo-controls">
+      <label for="guild-attempts">Planned attempts: <output id="guild-attempts-value">10</output><input id="guild-attempts" type="range" min="1" max="30" value="10" /></label>
+      <label for="guild-safety">Factor of safety: <output id="guild-safety-value">1.25× · 25% extra</output><input id="guild-safety" type="range" min="100" max="200" step="5" value="125" /></label>
+      <label for="guild-doses">Potions per player per attempt<select id="guild-doses"><option value="1">1 potion</option><option value="2" selected>2 · prepot + in-combat potion</option></select></label>
+    </div>
+    <div class="demo-table-wrap" tabindex="0" aria-label="Potion demand and finished inventory"><table><caption>Finished potions already on hand reduce what needs crafting.</caption><thead><tr><th>Potion</th><th>Players</th><th>Already made</th><th>Target with FoS</th><th>Need to craft</th></tr></thead><tbody>
+      {guildRecipes.map(recipe=><tr><th scope="row">{recipe.name}<br/><span class="demo-small">{recipe.role}</span></th><td><input class="guild-number" id={`guild-players-${recipe.id}`} type="number" min="0" max="25" step="1" value={recipe.players} aria-label={`Players using ${recipe.name}`} /></td><td><input class="guild-number" id={`guild-ready-${recipe.id}`} type="number" min="0" max="100000" step="1" value={recipe.ready} aria-label={`${recipe.name} already made`} /></td><td id={`guild-target-${recipe.id}`}></td><td id={`guild-need-${recipe.id}`}></td></tr>)}
+    </tbody></table></div>
+    <p class="demo-small">Target = round up(players × attempts × potions per attempt × FoS). The buffer is applied once to each potion target, before subtracting finished stock.</p>
+  </section>
+  <section class="demo-section" aria-labelledby="guild-materials-heading">
+    <h3 id="guild-materials-heading">Materials on hand</h3>
+    <p>Change the sample stock or the assumed usable yield per farming hour. The requirement underneath each card updates with the raid plan.</p>
+    <div class="guild-herbs">
+      {guildMaterials.filter(m=>m.rate!==null).map(material=><fieldset class="demo-panel guild-herb">
+        <legend>{material.name}</legend>
+        <div class="guild-input-pair">
+          <label for={`guild-stock-${material.id}`}>On hand<input class="guild-number" id={`guild-stock-${material.id}`} type="number" min="0" max="100000" step="1" value={material.stock} /></label>
+          <label for={`guild-rate-${material.id}`}>Units per farming hour<input class="guild-number" id={`guild-rate-${material.id}`} type="number" min="1" max="1000" step="1" value={material.rate} /></label>
+        </div>
+        <div class="guild-material-summary demo-small" id={`guild-material-${material.id}`}></div>
+      </fieldset>)}
+    </div>
+    <div class="guild-vials demo-panel">
+      <div><h3>Crystal Vials</h3><span class="demo-small">Purchased supply · no herb-farming time assigned</span></div>
+      <label for="guild-stock-vial">Vials on hand<input class="guild-number" id="guild-stock-vial" type="number" min="0" max="100000" step="1" value={guildMaterials.find(m=>m.id==='vial')?.stock} /></label>
+      <span class="demo-small" id="guild-material-vial"></span>
+    </div>
+  </section>
+  <p id="guild-error" role="alert" class="demo-note" hidden></p>
+  <div id="guild-output">
+    <section class="demo-section" aria-labelledby="guild-farming-heading">
+      <h3 id="guild-farming-heading">Getting just enough materials</h3>
+      <p>Suggested priority is the largest remaining farming-time estimate first. A material can move up the list because its shortage is large, its gathering rate is slow, or both.</p>
+      <div id="guild-farm-totals" aria-live="polite"></div>
+      <ol class="guild-priority" id="guild-priority"></ol>
+      <p class="demo-small" id="guild-vial-purchase"></p>
+      <p class="demo-small">Time = shortfall ÷ assumed yield per hour. The total is solo farming effort, not an elapsed-time forecast for several farmers. This priority rule does not optimize shared routes, travel, competition, or joint herb yields.</p>
+    </section>
+    <section class="demo-section" aria-labelledby="guild-crafting-heading">
+      <h3 id="guild-crafting-heading">Turning those materials into items</h3>
+      <label class="guild-preview-toggle"><input id="guild-after" type="checkbox" /> Preview after all listed shortages have been gathered or purchased</label>
+      <p class="demo-small" id="guild-craft-mode"></p>
+      <div class="demo-table-wrap" tabindex="0" aria-label="Feasible potion production"><table><caption>One shared material pool; each craft consumes one vial and one Green Tea Leaf.</caption><thead><tr><th>Potion</th><th>Craft now</th><th>Finished stock</th><th>Target</th><th>Still short</th></tr></thead><tbody id="guild-production"></tbody></table></div>
+      <p class="demo-small" id="guild-leftovers"></p>
+      <p>The production model makes as many of the requested potions as the materials allow. Each recipe also needs its own herb. When several allocations have the same total output, the example gives the next craft to the craftable category with the lowest target coverage.</p>
+      <details><summary>The small linear production model</summary>
+        <p>Let J, V, and M be the numbers of Jade Serpent, Virmen’s Bite, and Mogu Power potions to craft. Maximize J + V + M, with:</p>
+        <ul><li>J + V + M no greater than the available Green Tea Leaves or Crystal Vials.</li><li>J no greater than Silkweed, V no greater than Snow Lily, and M no greater than Fool’s Cap.</li><li>Each output no greater than its remaining target, with nonnegative whole quantities.</li></ul>
+        <p>For these three recipes, every craft uses the same shared resources and one recipe-specific herb. That special structure lets this example find the maximum output directly. The reconstruction does not implement a general simplex solver.</p>
+      </details>
+    </section>
+  </div>
+  <section class="demo-section">
+    <h3>Recipe references and scope</h3>
+    <p>The base recipes below are checked against MoP Classic’s recipe entries. Each produces one potion. The example uses that guaranteed base yield and leaves out specialization procs, flasks, and other consumables.</p>
+    <div class="guild-recipes">{guildRecipes.map(recipe=><div class="demo-panel"><a href={recipe.source}>{recipe.name}</a><p class="demo-small">1 Green Tea Leaf + 1 {guildMaterials.find(m=>m.id===recipe.herb)?.name} + 1 Crystal Vial</p></div>)}</div>
+  </section>
+  <PythonExample code={python} href="/project-materials/guild/guild-planning-python.zip" filename="guild-planning-python.zip" command="python3 guild_planner.py" note="Unzip the example, keep guild-planning.json beside the script, and edit the sample stock and rates there. The example uses only the Python standard library." />
+  <noscript><p class="demo-note">Enable JavaScript for the interactive plan, or download the Python example to run it locally.</p></noscript>
+</div>
+<script>
+  import {guildMaterials,guildRecipes,guildPlan,type GuildInputs} from '../../lib/guildPlanner';
+  const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
+  const number=(id:string)=>{const text=get<HTMLInputElement>(id).value;return text.trim()===''?NaN:Number(text);};
+  const after=get<HTMLInputElement>('guild-after');
+  function updateGuild(){
+    const input:GuildInputs={attempts:number('guild-attempts'),doses:number('guild-doses'),safetyPercent:number('guild-safety'),players:{},ready:{},stock:{},rates:{}};
+    for(const r of guildRecipes){input.players[r.id]=number(`guild-players-${r.id}`);input.ready[r.id]=number(`guild-ready-${r.id}`);}
+    for(const m of guildMaterials){input.stock[m.id]=number(`guild-stock-${m.id}`);if(m.rate!==null)input.rates[m.id]=number(`guild-rate-${m.id}`);}
+    try{
+      const plan=guildPlan(input,after.checked);
+      get('guild-error').hidden=true;get('guild-output').hidden=false;
+      get('guild-attempts-value').textContent=String(input.attempts);get('guild-safety-value').textContent=`${(input.safetyPercent/100).toFixed(2)}× · ${input.safetyPercent-100}% extra`;
+      for(const r of plan.demand){get(`guild-target-${r.id}`).textContent=String(r.target);get(`guild-need-${r.id}`).textContent=String(r.need);}
+      for(const m of plan.materials)get(`guild-material-${m.id}`).textContent=`Required for crafting: ${m.required} · ${m.rate===null?'To buy':'To gather'}: ${m.shortage}`;
+      const minutes=(m:number)=>`${m.toFixed(1)} min`;
+      const max=plan.priority[0]?.minutes??1;
+      get('guild-farm-totals').innerHTML=`<dl class="demo-metrics"><div><dt>Herbs to gather</dt><dd>${plan.priority.reduce((sum,m)=>sum+m.shortage,0)}</dd></div><div><dt>Estimated solo effort</dt><dd>${(plan.totalMinutes/60).toFixed(2)} hours</dd></div></dl>`;
+      get('guild-priority').innerHTML=plan.priority.length?plan.priority.map((m,i)=>`<li><div class="guild-job-heading"><strong>${i+1}. ${m.name}</strong><span>${minutes(m.minutes)}</span></div><div class="guild-time-track"><div style="width:${100*m.minutes/max}%"></div></div><span class="demo-small">${m.shortage} units to gather at ${m.rate} units/hour</span></li>`).join(''):'<li>All herb requirements are covered by the sample stock.</li>';
+      const vials=plan.materials.find(m=>m.id==='vial')!;get('guild-vial-purchase').textContent=`Vendor task: buy ${vials.shortage} Crystal Vials. Vendor time and purchase cost are outside this farming estimate.`;
+      get('guild-craft-mode').textContent=after.checked?'Preview uses your stock plus the exact listed shortfalls. The stock inputs themselves are unchanged.':'Production uses only the on-hand quantities entered above. Planned farming has not been added yet.';
+      get('guild-production').innerHTML=plan.production.map(r=>`<tr><th scope="row">${r.name}</th><td>${r.craft}</td><td>${r.finished}</td><td>${r.target}</td><td>${r.unfilled}</td></tr>`).join('');
+      get('guild-leftovers').textContent=`Materials left after this craft plan: ${guildMaterials.map(m=>`${m.name} ${plan.leftovers[m.id]}`).join(' · ')}.`;
+    }catch(error){get('guild-error').hidden=false;get('guild-error').textContent=error instanceof Error?error.message:'Complete the numeric inputs to see the plan.';get('guild-output').hidden=true;}
+  }
+  for(const id of ['guild-attempts','guild-safety',...guildRecipes.flatMap(r=>[`guild-players-${r.id}`,`guild-ready-${r.id}`]),...guildMaterials.flatMap(m=>m.rate===null?[`guild-stock-${m.id}`]:[`guild-stock-${m.id}`,`guild-rate-${m.id}`])])get(id).addEventListener('input',updateGuild);
+  get('guild-doses').addEventListener('change',updateGuild);after.addEventListener('change',updateGuild);updateGuild();
+</script>
+<style>
+  .guild-planner { scroll-margin-top: 2rem; border-top: 1px solid #D7D0C8; padding-top: 2rem; }
+  .guild-number { display: block; width: 100%; min-width: 5rem; max-width: 10rem; border: 1px solid #A48A63; padding: .5rem; background: #FAF6EF; color: #203764; font: 1rem/1.5 Inter,sans-serif; }
+  .guild-herbs { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
+  .guild-herb { padding-top: 1rem; }
+  .guild-herb legend { padding: 0 .5rem; font: 1.5rem/1.3 'Cormorant Garamond',Georgia,serif; }
+  .guild-input-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+  .guild-input-pair input, .guild-vials input { margin-top: .5rem; }
+  .guild-material-summary { margin-top: 1rem; }
+  .guild-vials { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 1.25rem; }
+  .guild-priority { list-style: none; padding: 0; margin: 1rem 0; }
+  .guild-priority li { margin-top: 1.25rem; }
+  .guild-job-heading { display: flex; justify-content: space-between; gap: 1rem; font: .9375rem/1.5 Inter,sans-serif; }
+  .guild-time-track { height: .6rem; margin: .5rem 0; background: #E8DDCC; }
+  .guild-time-track div { height: 100%; background: #A48A63; }
+  .guild-preview-toggle { display: flex; align-items: baseline; gap: .75rem; }
+  .guild-recipes { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .guild-recipes a { font: 1.25rem/1.3 'Cormorant Garamond',Georgia,serif; }
+  @media(min-width:700px){.guild-herbs{grid-template-columns:repeat(2,minmax(0,1fr));}.guild-recipes{grid-template-columns:repeat(3,minmax(0,1fr));}}
+</style>
